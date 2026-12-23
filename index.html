@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>তানজিমুল উলুম মাদ্রাসা</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f3f7f4;color:#173}
+header{background:#0a6b3a;color:#fff;padding:14px;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#dff0e4;position:sticky;top:0}
+button{background:#0a6b3a;color:#fff;border:0;padding:9px 12px;border-radius:8px;margin:3px}
+button.gray{background:#666}button.red{background:#b33}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #bbb;border-radius:8px;box-sizing:border-box}
+.card{background:#fff;margin:10px;padding:12px;border-radius:12px;box-shadow:0 1px 4px #ccc}
+.hidden{display:none}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:7px;text-align:left}
+video{width:100%;border-radius:10px;background:#000}img.face{width:55px;border-radius:8px}
+</style></head><body>
+<header><h2>তানজিমুল উলুম মাদ্রাসা</h2><div id="who"></div></header>
+
+<div id="loginBox" class="card">
+<h3>অ্যাডমিন লগইন</h3>
+<input id="email" placeholder="ইমেইল"><input id="pass" type="password" placeholder="পাসওয়ার্ড">
+<button onclick="login()">লগইন</button>
+<hr><h3>অনলাইনে ভর্তির আবেদন</h3>
+<input id="aName" placeholder="ছাত্রের নাম"><input id="aFather" placeholder="পিতার নাম">
+<input id="aPhone" placeholder="মোবাইল নম্বর"><select id="aClass"></select>
+<textarea id="aAddr" placeholder="ঠিকানা"></textarea>
+<button onclick="applyAdmission()">আবেদন পাঠান</button><p id="msg"></p>
+</div>
+
+<div id="app" class="hidden">
+<nav>
+<button onclick="show('dash')">হোম</button><button onclick="show('students')">ছাত্র</button>
+<button onclick="show('fees')">বেতন/ফি</button><button onclick="show('att')">ফেস হাজিরা</button>
+<button onclick="show('results')">রেজাল্ট</button><button onclick="show('teachers')">শিক্ষক</button>
+<button onclick="show('homework')">হোমওয়ার্ক</button><button onclick="show('admissions')">ভর্তি আবেদন</button>
+<button onclick="show('subjects')">সাবজেক্ট</button><button class="gray" onclick="logout()">লগআউট</button>
+</nav>
+
+<section id="dash" class="card"><h3>সারসংক্ষেপ</h3><div id="summary"></div></section>
+
+<section id="students" class="card hidden"><h3>ছাত্র যোগ করুন</h3>
+<input id="sName" placeholder="নাম"><select id="sClass"></select>
+<input id="sRoll" placeholder="রোল"><input id="sPhone" placeholder="অভিভাবকের মোবাইল">
+<button onclick="addStudent()">যোগ করুন</button>
+<select id="fClass" onchange="render()"></select><div id="studentList"></div></section>
+
+<section id="fees" class="card hidden"><h3>বেতন / ফি আদায়</h3>
+<select id="feeStudent"></select><input id="feeMonth" placeholder="মাস, যেমন: জানুয়ারি ২০২৭">
+<input id="feeType" placeholder="খাত, যেমন: বেতন / ভর্তি ফি / পরীক্ষা ফি">
+<input id="feeAmt" type="number" placeholder="টাকার পরিমাণ">
+<button onclick="addFee()">জমা করুন</button><div id="feeList"></div></section>
+
+<section id="att" class="card hidden"><h3>ক্যামেরা দিয়ে হাজিরা</h3>
+<input id="attDate" type="date"><select id="attStudent"></select>
+<video id="cam" autoplay playsinline></video><canvas id="snap" class="hidden"></canvas>
+<button onclick="startCam()">ক্যামেরা চালু</button>
+<button onclick="markFace()">ছবি তুলে হাজিরা দিন</button>
+<div id="attList"></div></section>
+
+<section id="results" class="card hidden"><h3>পরীক্ষার রেজাল্ট</h3>
+<select id="rStudent"></select><select id="rSubject"></select>
+<input id="rExam" placeholder="পরীক্ষা, যেমন: প্রথম সাময়িক">
+<input id="rMark" type="number" placeholder="প্রাপ্ত নম্বর"><input id="rTotal" type="number" placeholder="পূর্ণ নম্বর">
+<button onclick="addResult()">রেজাল্ট যোগ</button><div id="resultList"></div></section>
+
+<section id="teachers" class="card hidden"><h3>শিক্ষকদের তথ্য</h3>
+<input id="tName" placeholder="শিক্ষকের নাম"><input id="tSub" placeholder="বিষয় / দায়িত্ব">
+<input id="tPhone" placeholder="মোবাইল"><button onclick="addTeacher()">যোগ করুন</button>
+<div id="teacherList"></div></section>
+
+<section id="homework" class="card hidden"><h3>হোমওয়ার্ক</h3>
+<select id="hClass"></select><select id="hSubject"></select>
+<input id="hDate" type="date"><textarea id="hText" placeholder="হোমওয়ার্ক লিখুন"></textarea>
+<button onclick="addHomework()">দিন</button><div id="homeworkList"></div></section>
+
+<section id="admissions" class="card hidden"><h3>ভর্তির আবেদনসমূহ</h3><div id="admList"></div></section>
+
+<section id="subjects" class="card hidden"><h3>ক্লাস অনুযায়ী সাবজেক্ট</h3>
+<select id="subClass" onchange="render()"></select>
+<input id="subName" placeholder="নতুন সাবজেক্টের নাম">
+<button onclick="addSubject()">সাবজেক্ট যোগ</button><div id="subjectList"></div></section>
+</div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,doc,setDoc,onSnapshot,collection,addDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyAamAkrbO8o6j-RHvKAznKBOEf9H6elqgs",authDomain:"tanzimul-ulum-madrasa.firebaseapp.com",projectId:"tanzimul-ulum-madrasa",storageBucket:"tanzimul-ulum-madrasa.firebasestorage.app",messagingSenderId:"338222397131",appId:"1:338222397131:web:e47bb4d3cea98769bb8d4e"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const CLASSES=["প্লে","নার্সারি","কেজি","প্রথম শ্রেণি","দ্বিতীয় শ্রেণি","তৃতীয় শ্রেণি","চতুর্থ শ্রেণি","পঞ্চম শ্রেণি","নাজেরা বিভাগ","হিফ্জ বিভাগ","কিতাব বিভাগ"];
+let S={students:[],fees:[],attendance:[],results:[],teachers:[],homework:[],subjects:{}};
+let admissions=[],stream=null;
+const $=id=>document.getElementById(id);
+CLASSES.forEach(c=>{["aClass","sClass","fClass","hClass","subClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
+$("attDate").value=$("hDate").value=new Date().toISOString().slice(0,10);
+window.show=id=>{document.querySelectorAll("section").forEach(x=>x.classList.add("hidden"));$(id).classList.remove("hidden");render()};
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("pass").value)}catch(e){$("msg").textContent="লগইন হয়নি, ইমেইল ও পাসওয়ার্ড দেখুন"}};
+window.logout=()=>signOut(auth);
+window.applyAdmission=async()=>{try{await addDoc(collection(db,"admissions"),{name:$("aName").value,father:$("aFather").value,phone:$("aPhone").value,cls:$("aClass").value,addr:$("aAddr").value,time:Date.now()});$("msg").textContent="আলহামদুলিল্লাহ, আবেদন পৌঁছেছে"}catch(e){$("msg").textContent="আবেদন পাঠানো যায়নি"}};
+onAuthStateChanged(auth,u=>{
+ $("loginBox").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);
+ $("who").textContent=u?u.email:"";
+ if(u){onSnapshot(doc(db,"data","main"),d=>{if(d.exists())S={...S,...d.data()};render()});
+ onSnapshot(collection(db,"admissions"),q=>{admissions=q.docs.map(d=>({id:d.id,...d.data()}));render()});}
+});
+const save=()=>setDoc(doc(db,"data","main"),S);
+const stu=id=>S.students.find(x=>x.id==id)||{};
+function studentOptions(id){$(id).innerHTML=S.students.map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("")}
+function subjectOptions(){let c1=stu($("rStudent").value).cls||CLASSES[0];
+ $("rSubject").innerHTML=(S.subjects[c1]||[]).map(x=>`<option>${x}</option>`).join("");
+ $("hSubject").innerHTML=(S.subjects[$("hClass").value]||[]).map(x=>`<option>${x}</option>`).join("");}
+window.addStudent=()=>{S.students.push({id:Date.now(),name:$("sName").value,cls:$("sClass").value,roll:$("sRoll").value,phone:$("sPhone").value});save()};
+window.delStudent=id=>{if(confirm("মুছবেন?")){S.students=S.students.filter(x=>x.id!=id);save()}};
+window.addFee=()=>{S.fees.unshift({id:Date.now(),sid:$("feeStudent").value,month:$("feeMonth").value,type:$("feeType").value,amt:+$("feeAmt").value});save()};
+window.addResult=()=>{S.results.unshift({id:Date.now(),sid:$("rStudent").value,subject:$("rSubject").value,exam:$("rExam").value,mark:$("rMark").value,total:$("rTotal").value});save()};
+window.addTeacher=()=>{S.teachers.push({id:Date.now(),name:$("tName").value,sub:$("tSub").value,phone:$("tPhone").value});save()};
+window.addHomework=()=>{S.homework.unshift({id:Date.now(),cls:$("hClass").value,subject:$("hSubject").value,date:$("hDate").value,text:$("hText").value});save()};
+window.addSubject=()=>{let c=$("subClass").value;S.subjects[c]=S.subjects[c]||[];if($("subName").value)S.subjects[c].push($("subName").value);$("subName").value="";save()};
+window.delSubject=(c,i)=>{S.subjects[c].splice(i,1);save()};
+window.startCam=async()=>{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});$("cam").srcObject=stream};
+window.markFace=()=>{let v=$("cam"),c=$("snap");c.width=160;c.height=120;c.getContext("2d").drawImage(v,0,0,160,120);
+ S.attendance.unshift({id:Date.now(),sid:$("attStudent").value,date:$("attDate").value,photo:c.toDataURL("image/jpeg",.5)});save();alert("হাজিরা হয়েছে")};
+window.approve=async id=>{let a=admissions.find(x=>x.id==id);S.students.push({id:Date.now(),name:a.name,cls:a.cls,roll:"",phone:a.phone});await save();await deleteDoc(doc(db,"admissions",id))};
+$("hClass").onchange=render;$("rStudent").onchange=render;
+function render(){
+ ["feeStudent","attStudent","rStudent"].forEach(studentOptions);subjectOptions();
+ let totalFee=S.fees.reduce((a,x)=>a+(x.amt||0),0);
+ $("summary").innerHTML=`ছাত্র: ${S.students.length} জন<br>শিক্ষক: ${S.teachers.length} জন<br>মোট আদায়: ${totalFee} টাকা<br>ভর্তি আবেদন: ${admissions.length}টি`;
+ $("studentList").innerHTML="<table>"+S.students.filter(s=>s.cls==$("fClass").value).map(s=>`<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.phone}</td><td><button class="red" onclick="delStudent(${s.id})">মুছুন</button></td></tr>`).join("")+"</table>";
+ $("feeList").innerHTML=S.fees.map(f=>`<p>${stu(f.sid).name} | ${f.month} | ${f.type} | <b>${f.amt} টাকা</b></p>`).join("");
+ $("attList").innerHTML=S.attendance.filter(a=>a.date==$("attDate").value).map(a=>`<p><img class="face" src="${a.photo}"> ${stu(a.sid).name} (${stu(a.sid).cls})</p>`).join("");
+ $("resultList").innerHTML=S.results.map(r=>`<p>${stu(r.sid).name} | ${r.exam} | ${r.subject} | <b>${r.mark}/${r.total}</b></p>`).join("");
+ $("teacherList").innerHTML=S.teachers.map(t=>`<p><b>${t.name}</b> | ${t.sub} | ${t.phone}</p>`).join("");
+ $("homeworkList").innerHTML=S.homework.map(h=>`<p>${h.date} | ${h.cls} | ${h.subject}<br>${h.text}</p>`).join("");
+ $("admList").innerHTML=admissions.map(a=>`<div class="card"><b>${a.name}</b><br>পিতা: ${a.father}<br>ক্লাস: ${a.cls}<br>মোবাইল: ${a.phone}<br>${a.addr}<br><button onclick="approve('${a.id}')">ভর্তি নিশ্চিত করুন</button></div>`).join("");
+ let c=$("subClass").value;$("subjectList").innerHTML=(S.subjects[c]||[]).map((x,i)=>`<p>${x} <button class="red" onclick="delSubject('${c}',${i})">মুছুন</button></p>`).join("");
+}
+</script></body></html>
