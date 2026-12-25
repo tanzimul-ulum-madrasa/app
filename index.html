@@ -192,3 +192,8 @@ function render(){
 </script></body></html>
 <script>var p=document.querySelector('#loginBox img');if(p)p.remove();setInterval(function(){if(window.show&&!window._fixed){window._fixed=1;var old=window.show;window.show=function(id){old(id);document.getElementById(id).scrollIntoView({behavior:'smooth'});};}},500);</script>
 <script>setInterval(function(){document.querySelectorAll('#loginBox button').forEach(function(b){b.style.display='';});},500);</script>
+<script>
+window.tickRender=()=>{let d=document.getElementById("tickList");if(!d)return;let date=document.getElementById("attDate").value;d.innerHTML="<h3>✔ টিক চিহ্ন হাজিরা</h3>"+S.students.map(s=>{let r=S.attendance.find(x=>x.sid==s.id&&x.date==date);return `<p><b>${s.name}</b> রোল ${s.roll||""} ${r?("— "+(r.status||"উপস্থিত")):""}<br><button onclick="markTick('${s.id}','উপস্থিত')">✔ উপস্থিত</button> <button class="red" onclick="markTick('${s.id}','অনুপস্থিত')">✘ অনুপস্থিত</button></p>`}).join("")};
+window.markTick=async(id,st)=>{let date=document.getElementById("attDate").value;S.attendance=S.attendance.filter(x=>!(x.sid==id&&x.date==date));S.attendance.unshift({id:Date.now(),sid:id,date:date,status:st,photo:""});await save();render();tickRender()};
+setInterval(()=>{let a=document.getElementById("attList");if(!a)return;if(!document.getElementById("tickList")){let d=document.createElement("div");d.id="tickList";d.className="card";a.parentNode.insertBefore(d,a)}tickRender()},2000);
+</script>
