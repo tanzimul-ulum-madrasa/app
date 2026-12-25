@@ -127,7 +127,54 @@ window.delSubject=(c,i)=>{S.subjects[c].splice(i,1);save()};
 window.startCam=async()=>{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});$("cam").srcObject=stream};
 window.markFace=()=>{let v=$("cam"),c=$("snap");c.width=160;c.height=120;c.getContext("2d").drawImage(v,0,0,160,120);
  S.attendance.unshift({id:Date.now(),sid:$("attStudent").value,date:$("attDate").value,photo:c.toDataURL("image/jpeg",.5)});save();alert("হাজিরা হয়েছে")};
-window.approve=async id=>{let a=admissions.find(x=>x.id==id);S.students.push({id:Date.now(),name:a.name,cls:a.cls,roll:"",phone:a.phone});await save();await deleteDoc(doc(db,"admissions",id))};
+window.approve=async id=>{let a=admissions.find(x=>x.id==id);S.students.push({id:Date.now(),name:a.name,cls:a.cls,roll:"",phone:a.phone});await save();await deleteDoc(doc(db,"admissions",id))};setTimeout(()=>{
+  let d=document.createElement("div");
+  d.className="card";
+  d.innerHTML=`<h3>ছাত্র আমদানি করুন</h3>
+  <textarea id="importBox" rows="10" style="width:100%" placeholder="সব ছাত্রের তথ্য এখানে পেস্ট করুন"></textarea>
+  <button onclick="importStudents()">সব ছাত্র যোগ করুন</button>
+  <p id="importMsg"></p>`;
+  ($("app")||document.body).appendChild(d);
+},1000);
+
+window.importStudents=async()=>{
+  let text=$("importBox").value.trim();
+  if(!text)return alert("আগে তথ্য পেস্ট করুন");
+  let bn=s=>(s||"").replace(/[০-৯]/g,x=>"০১২৩৪৫৬৭৮৯".indexOf(x));
+  let blocks=text.split(/(?=নাম\s*[:：\-])/).filter(b=>b.trim());
+  let added=0,skipped=0;
+  blocks.forEach(b=>{
+    let get=keys=>{
+      for(let k of keys){
+        let m=b.match(new RegExp(k+"\\s*[:：\\-]\\s*(.+)"));
+        if(m)return m[1].trim();
+      }
+      return "";
+    };
+    let name=get(["নাম"]);
+    let roll=bn(get(["আইডি নং","আইডি"]));
+    let cls=get(["সেকশন"])||get(["শ্রেণি/জামাত","শ্রেণি","জামাত"]);
+    if(!name||!roll||S.students.some(s=>String(s.roll)===roll)){skipped++;return;}
+    if(cls&&!CLASSES.includes(cls)){
+      CLASSES.push(cls);
+      ["sClass","fClass","hClass","subClass"].forEach(id=>{
+        if($(id))$(id).innerHTML+=`<option>${cls}</option>`;
+      });
+    }
+    S.students.push({
+      id:Date.now()+added,
+      name:name,
+      cls:cls,
+      roll:roll,
+      phone:bn(get(["মোবাইল"])),
+      father:get(["পিতা"]),
+      addr:get(["ঠিকানা"])
+    });
+    added++;
+  });
+  await save();render();
+  $("importMsg").innerText=added+" জন যোগ হইছে, "+skipped+" জন বাদ গেছে।";
+};
 $("hClass").onchange=render;$("rStudent").onchange=render;
 function render(){
  ["feeStudent","attStudent","rStudent"].forEach(studentOptions);subjectOptions();
