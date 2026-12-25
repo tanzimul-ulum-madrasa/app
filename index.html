@@ -146,7 +146,7 @@ window.importStudents=async()=>{
   blocks.forEach(b=>{
     let get=keys=>{
       for(let k of keys){
-        let m=b.match(new RegExp(k+"\\s*[:：\\-]\\s*(.+)"));
+        let m=b.match(new RegExp(k+"\\s*[:：\\-]?\\s*(.+)"));
         if(m)return m[1].trim();
       }
       return "";
