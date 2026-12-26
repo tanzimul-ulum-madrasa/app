@@ -59,7 +59,7 @@ video{width:100%;border-radius:10px;background:#000}img.face{width:55px;border-r
 
 <section id="att" class="card hidden"><h3>ক্যামেরা দিয়ে হাজিরা</h3>
 <input id="attDate" type="date"><select id="attStudent"></select>
-<video id="cam" autoplay playsinline></video><canvas id="snap" class="hidden"></canvas>
+<video id="cam" autoplay playsaine></video><canvas id="snap" class="hidden"></canvas>
 <button onclick="startCam()">ক্যামেরা চালু</button>
 <button onclick="markFace()">ছবি তুলে হাজিরা দিন</button>
 <div id="attList"></div></section>
@@ -110,7 +110,7 @@ onAuthStateChanged(auth,u=>{
  if(u){onSnapshot(doc(db,"data","main"),d=>{if(d.exists())S={...S,...d.data()};render()});
  onSnapshot(collection(db,"admissions"),q=>{admissions=q.docs.map(d=>({id:d.id,...d.data()}));render()});}
 });
-const save=()=>setDoc(doc(db,"data","main"),S);
+const save=()=>setDoc(doc(db,"data","main"),S).catch(e=>alert(e.message));
 const stu=id=>S.students.find(x=>x.id==id)||{};
 function studentOptions(id){$(id).innerHTML=S.students.map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("")}
 function subjectOptions(){let c1=stu($("rStudent").value).cls||CLASSES[0];
