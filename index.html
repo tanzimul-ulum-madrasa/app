@@ -122,7 +122,7 @@ window.addFee=()=>{S.fees.unshift({id:Date.now(),sid:$("feeStudent").value,month
 window.addResult=()=>{S.results.unshift({id:Date.now(),sid:$("rStudent").value,subject:$("rSubject").value,exam:$("rExam").value,mark:$("rMark").value,total:$("rTotal").value});save()};
 window.addTeacher=()=>{S.teachers.push({id:Date.now(),name:$("tName").value,sub:$("tSub").value,phone:$("tPhone").value});save()};
 window.addHomework=()=>{S.homework.unshift({id:Date.now(),cls:$("hClass").value,subject:$("hSubject").value,date:$("hDate").value,text:$("hText").value});save()};
-window.addSubject=()=>{let c=$("subClass").value;if(Array.isArray(S.subjects)||!S.subjects)S.subjects={};S.subjects[c]=S.subjects[c]||[];if($("subName").value.trim())S.subjects[c].push($("subName").value.trim());$("subName").value="";save();render()};
+window.addSubject=()=>{let c=$("subClass").value;if(Array.isArray(S.subjects)||!S.subjects)S.subjects={};S.subjects[c]=S.subjects[c]||[];if($("subName").value.trim())S.subjects[c].push($("subName").value.trim());$("subName").value="";render();save()};
 window.delSubject=(c,i)=>{S.subjects[c].splice(i,1);save()};
 window.startCam=async()=>{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});$("cam").srcObject=stream};
 window.markFace=()=>{let v=$("cam"),c=$("snap");c.width=160;c.height=120;c.getContext("2d").drawImage(v,0,0,160,120);
