@@ -187,7 +187,7 @@ function render(){$("subClass").onchange=render;try{var c0=$("subClass").value;$
  $("teacherList").innerHTML=S.teachers.map(t=>`<p><b>${t.name}</b> | ${t.sub} | ${t.phone}</p>`).join("");
  $("homeworkList").innerHTML=S.homework.map(h=>`<p>${h.date} | ${h.cls} | ${h.subject}<br>${h.text}</p>`).join("");
  $("admList").innerHTML=admissions.map(a=>`<div class="card"><b>${a.name}</b><br>পিতা: ${a.father}<br>ক্লাস: ${a.cls}<br>মোবাইল: ${a.phone}<br>${a.addr}<br><button onclick="approve('${a.id}')">ভর্তি নিশ্চিত করুন</button></div>`).join("");
- let c=$("subClass").value;$("subjectList").innerHTML=(S.subjects[c]||[]).map((x,i)=>`<p>${x} <button class="red" onclick="delSubject('${c}',${i})">মুছুন</button></p>`).join("");
+ $("subjectList").innerHTML=(S.subjects[c]||[]).map((s,i)=>'<div class="item"><span>'+(i+1)+'. '+s+'</span><button class="del" onclick="delSubject(\''+c+'\','+i+')">মুছুন</button></div>').join("")||"কোনো সাবজেক্ট নাই";
 }
 window.S=S.tickRender=()=>{let d=document.getElementById("tickList");if(!d)return;let date=document.getElementById("attDate").value;d.innerHTML="<h3>✔ টিক চিহ্ন হাজিরা</h3>"+S.students.map(s=>{let r=S.attendance.find(x=>x.sid==s.id&&x.date==date);return `<p><b>${s.name}</b> রোল ${s.roll||""} ${r?("— "+(r.status||"উপস্থিত")):""}<br><button onclick="markTick('${s.id}','উপস্থিত')">✔ উপস্থিত</button> <button class="red" onclick="markTick('${s.id}','অনুপস্থিত')">✘ অনুপস্থিত</button></p>`}).join("")};
 window.markTick=async(id,st)=>{let date=document.getElementById("attDate").value;S.attendance=S.attendance.filter(x=>!(x.sid==id&&x.date==date));S.attendance.unshift({id:Date.now(),sid:id,date:date,status:st,photo:""});await save();render();tickRender()};
