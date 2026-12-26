@@ -200,3 +200,4 @@ window.tickRender=()=>{let d=document.getElementById("tickList");if(!d)return;le
 window.markTick=async(id,st)=>{let date=document.getElementById("attDate").value;S.attendance=S.attendance.filter(x=>!(x.sid==id&&x.date==date));S.attendance.unshift({id:Date.now(),sid:id,date:date,status:st,photo:""});await save();render();tickRender()};
 setInterval(()=>{let a=document.getElementById("attList");if(!a)return;if(!document.getElementById("tickList")){let d=document.createElement("div");d.id="tickList";d.className="card";a.parentNode.insertBefore(d,a)}tickRender()},2000);
 </script>
+</body></html>
