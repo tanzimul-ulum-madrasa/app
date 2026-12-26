@@ -176,7 +176,7 @@ window.importStudents=async()=>{
   $("importMsg").innerText=added+" জন যোগ হইছে, "+skipped+" জন বাদ গেছে।";
 };
 $("hClass").onchange=render;$("rStudent").onchange=render;
-function render(){
+function render(){$("subClass").onchange=render;try{var c0=$("subClass").value;$("subjectList").innerHTML=(S.subjects[c0]||[]).map(function(s,i){return '<div class="row"><span>'+s+'</span><button class="red" onclick="delSubject('+i+')">মুছুন</button></div>'}).join("")||"কোনো সাবজেক্ট নাই"}catch(e){}
  ["feeStudent","attStudent","rStudent"].forEach(studentOptions);subjectOptions();
  let totalFee=S.fees.reduce((a,x)=>a+(x.amt||0),0);
  $("summary").innerHTML=`ছাত্র: ${S.students.length} জন<br>শিক্ষক: ${S.teachers.length} জন<br>মোট আদায়: ${totalFee} টাকা<br>ভর্তি আবেদন: ${admissions.length}টি`;
