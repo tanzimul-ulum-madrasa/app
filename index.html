@@ -82,7 +82,7 @@ import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https:
 import{getFirestore,doc,setDoc,onSnapshot,collection,addDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyAamAkrbO8o6j-RHvKAznKBOEf9H6elqgs",authDomain:"tanzimul-ulum-madrasa.firebaseapp.com",projectId:"tanzimul-ulum-madrasa",storageBucket:"tanzimul-ulum-madrasa.firebasestorage.app",messagingSenderId:"338222397131",appId:"1:338222397131:web:e47bb4d3cea98769bb8d4e"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
-const CLASSES=["প্লে","নার্সারি","কেজি","প্রথম শ্রেণি","দ্বিতীয় শ্রেণি","তৃতীয় শ্রেণি","চতুর্থ শ্রেণি","পঞ্চম শ্রেণি","নাজেরা বিভাগ","হিফ্জ বিভাগ","ইয়াজদহম","দহম","মিজান","নাহবেমীর","হেদায়াতুন নাহু","কাফিয়া"];
+const CLASSES=["প্লে","নার্সারি","কেজি","প্রথম শ্রেণি","দ্বিতীয় শ্রেণি","তৃতীয় শ্রেণি","চতুর্থ শ্রেণি","পঞ্চম শ্রেণি","নাজেরা বিভাগ","হিফ্জ বিভাগ","ইয়াজদহম","দহম","মিজান","নাহবেমীর","হেদায়াতুন নাহু","কাফিয়া","মিজান জামাত","কিতাব বিভাগ"];
 const DEFAULT_SUBJECTS={
 "চতুর্থ শ্রেণি":["কোরআন","বাংলা","গণিত","ইংরেজি","সমাজ ও বিজ্ঞান","ইংলিশ ওয়ার্ড বুক","ভুগোল","উর্দু কায়দা"],
 "পঞ্চম শ্রেণি":["কোরআন","বাংলা","গণিত","ইংরেজি","সমাজ ও বিজ্ঞান","ভূগোল","সাধারণ জ্ঞান","এসো আরবি শিখি (১) খন্ড"],
