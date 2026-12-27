@@ -107,7 +107,7 @@ onAuthStateChanged(auth,u=>{
 });
 const save=()=>setDoc(doc(db,"data","main"),S).catch(e=>alert(e.message));
 const stu=id=>S.students.find(x=>x.id==id)||{};
-function studentOptions(id){$(id).innerHTML=S.students.map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("")}
+function studentOptions(id){let v=$(id).value;$(id).innerHTML=S.students.map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("");if(v)$(id).value=v}
 function subjectOptions(){let c1=stu($("rStudent").value).cls||CLASSES[0];
  $("rSubject").innerHTML=(S.subjects[c1]||[]).map(x=>`<option>${x}</option>`).join("");
  $("hSubject").innerHTML=(S.subjects[$("hClass").value]||[]).map(x=>`<option>${x}</option>`).join("");}
