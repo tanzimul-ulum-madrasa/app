@@ -123,7 +123,7 @@ window.addResult=()=>{S.results.unshift({id:Date.now(),sid:$("rStudent").value,s
 window.addTeacher=()=>{S.teachers.push({id:Date.now(),name:$("tName").value,sub:$("tSub").value,phone:$("tPhone").value});save()};
 window.addHomework=()=>{S.homework.unshift({id:Date.now(),cls:$("hClass").value,subject:$("hSubject").value,date:$("hDate").value,text:$("hText").value});save()};
 window.addSubject=()=>{let c=$("subClass").value;if(Array.isArray(S.subjects)||!S.subjects)S.subjects={};S.subjects[c]=S.subjects[c]||[];if($("subName").value.trim())S.subjects[c].push($("subName").value.trim());$("subName").value="";render();save()};
-window.delSubject=(c,i)=>{S.subjects[c].splice(i,1);save()};
+window.delSubject=(c,i)=>{S.subjects[c].splice(i,1);render();save()};
 window.startCam=async()=>{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});$("cam").srcObject=stream};
 window.markFace=()=>{let v=$("cam"),c=$("snap");c.width=160;c.height=120;c.getContext("2d").drawImage(v,0,0,160,120);
  S.attendance.unshift({id:Date.now(),sid:$("attStudent").value,date:$("attDate").value,photo:c.toDataURL("image/jpeg",.5)});save();alert("হাজিরা হয়েছে")};
