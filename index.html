@@ -155,7 +155,7 @@ function render(){
  $("studentList").innerHTML="<table>"+S.students.filter(s=>s.cls==$("fClass").value).map(s=>`<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.phone}</td><td><button class="red" onclick="delStudent(${s.id})">মুছুন</button></td></tr>`).join("")+"</table>";
  $("feeList").innerHTML=S.fees.map(f=>`<p>${stu(f.sid).name} | ${f.month} | ${f.type} | <b>${f.amt} টাকা</b></p>`).join("");
  $("attList").innerHTML=S.attendance.filter(a=>a.date==$("attDate").value).map(a=>`<p>${a.photo?`<img class="face" src="${a.photo}">`:""} ${stu(a.sid).name} (${stu(a.sid).cls})</p>`).join("");
- $("resultList").innerHTML=S.results.map(r=>`<p>${stu(r.sid).name} | ${r.exam} | ${r.subject} | <b>${r.mark}/${r.total}</b></p>`).join("");
+ $("resultList").innerHTML=S.results.map((r,i)=>`<p>${stu(r.sid).name} | ${r.exam} | ${r.subject} | <b>${r.mark}/${r.total}</b> <button onclick="if(confirm('মুছবেন?')){S.results.splice(${i},1);save();render()}">মুছুন</button></p>`).join("");
  $("teacherList").innerHTML=S.teachers.map(t=>`<p><b>${t.name}</b> | ${t.sub} | ${t.phone}</p>`).join("");
  $("homeworkList").innerHTML=S.homework.map(h=>`<p>${h.date} | ${h.cls} | ${h.subject}<br>${h.text}</p>`).join("");
  $("admList").innerHTML=admissions.map(a=>`<div class="card"><b>${a.name}</b><br>পিতা: ${a.father}<br>ক্লাস: ${a.cls}<br>মোবাইল: ${a.phone}<br>${a.addr}<br><button onclick="approve('${a.id}')">ভর্তি নিশ্চিত করুন</button></div>`).join("");
