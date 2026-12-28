@@ -171,3 +171,13 @@ window.printResult=()=>{let sid=$("rStudent").value,exam=$("rExam").value.trim()
 <script>var p=document.querySelector('#loginBox img');if(p)p.remove();setInterval(function(){if(window.show&&!window._fixed){window._fixed=1;var old=window.show;window.show=function(id){old(id);document.getElementById(id).scrollIntoView({behavior:'smooth'});};}},500);</script>
 </body></html>
 <script>document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('প্রিন্ট'))b.onclick=()=>window.printResult()})</script>
+<script>
+setInterval(function(){
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.includes('প্রিন্ট') && !b.dataset.fixed){
+      b.dataset.fixed = 1;
+      b.onclick = function(){ window.printResult(); };
+    }
+  });
+}, 500);
+</script>
