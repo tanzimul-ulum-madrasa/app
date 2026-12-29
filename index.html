@@ -1014,6 +1014,16 @@ window.addEventListener('click',function(e){
  try{n=(S.students||[]).length}catch(err){}
  alert('পরীক্ষা: ছাত্র সংখ্যা '+n);
 },true);
+window.addEventListener('click',function(e){
+ var b=e.target.closest('button,a,input,div');
+ if(!b||b.textContent.indexOf('প্রবেশ')<0)return;
+ var t='';
+ for(var i=0;i<localStorage.length;i++){
+  var k=localStorage.key(i);
+  t+=k+':'+localStorage.getItem(k).length+' ';
+ }
+ alert('পরীক্ষা: '+t);
+},true);
 </script>
 </body>
 </html>
