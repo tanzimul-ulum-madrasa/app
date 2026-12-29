@@ -1024,6 +1024,31 @@ window.addEventListener('click',function(e){
  }
  alert('পরীক্ষা: '+t);
 },true);
+setInterval(function(){
+ document.querySelectorAll('button').forEach(function(b){
+  if(b.textContent.trim()=='প্রবেশ করুন')b.textContent='ঢুকুন';
+ });
+},500);
+window.addEventListener('click',function(e){
+ var b=e.target.closest('button');
+ if(!b||b.textContent.trim()!='ঢুকুন')return;
+ e.preventDefault();e.stopPropagation();
+ var role=document.getElementById('cRole').value;
+ var code=document.getElementById('cCode').value.trim();
+ var msg=document.getElementById('cMsg');
+ if(role=='teacher'&&code!='1230'){msg.textContent='কোড ভুল';return;}
+ msg.textContent='অপেক্ষা করুন...';
+ loadData().then(function(data){
+  window._data=data;msg.textContent='';
+  if(role=='teacher')return teacherPanel(data);
+  var s=(data.students||[]).find(function(x){
+   return enD(x.roll||'')==code;
+  });
+  if(!s){msg.textContent='এই আইডি নং পাওয়া যায়নি';return;}
+  window._student=s;
+  guardianPanel(data,s);
+ }).catch(function(){msg.textContent='তথ্য আনা যায়নি';});
+},true);
 </script>
 </body>
 </html>
