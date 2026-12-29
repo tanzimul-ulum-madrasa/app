@@ -488,4 +488,42 @@ openIdCard = function(text){
   }
 };
    </script>
-</body></html>
+</body></html><script>
+// মুছুন বাটনের পাশে আইডি কার্ড বাটন
+setInterval(function(){
+  document.querySelectorAll('button').forEach(function(btn){
+    if(btn.textContent.trim() !== 'মুছুন' || btn.dataset.idbtn) return;
+    btn.dataset.idbtn = '1';
+    var row = btn.parentElement;
+    var text = row.textContent.replace('মুছুন','').trim();
+    var mobile = (text.match(/[০-৯0-9]{11}/) || [])[0] || '';
+    var roll = (text.match(/^[০-৯0-9]+/) || [])[0] || '';
+    var name = text.replace(roll,'').replace(mobile,'').trim();
+    var b = document.createElement('button');
+    b.textContent = '🪪';
+    b.style.cssText = 'background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:9px 12px;margin-left:6px;font-size:15px';
+    b.onclick = function(){
+      var cls = '';
+      document.querySelectorAll('select').forEach(function(s){
+        if(s.value.includes('শ্রেণি')) cls = s.value;
+      });
+      openIdCard(name + ' শ্রেণি: ' + cls + ' রোল: ' + roll + ' মোবাইল: ' + mobile);
+    };
+    btn.parentNode.insertBefore(b, btn.nextSibling);
+  });
+}, 1500);
+
+// যোগ করুন বাটনে অভিভাবকের নাম সেভ
+document.addEventListener('click', function(e){
+  if(e.target.textContent.trim() === 'যোগ করুন'){
+    var g = document.getElementById('guardianNameInput');
+    var mobile = '';
+    document.querySelectorAll('input').forEach(function(inp){
+      if(inp.placeholder && inp.placeholder.includes('অভিভাবকের মোবাইল')) mobile = inp.value.trim();
+    });
+    if(g && g.value.trim() && mobile){
+      localStorage.setItem('guardian_' + mobile, g.value.trim());
+    }
+  }
+}, true);
+     </script>
