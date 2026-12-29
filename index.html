@@ -1007,6 +1007,13 @@ window.addEventListener('click',function(e){
  inp.forEach(function(i){if(i.value)t+=i.value+' | '});
  alert('পরীক্ষা: '+t+'ছাত্র সংখ্যা: '+((S.students||[]).length));
 },true);
+window.addEventListener('click',function(e){
+ var b=e.target.closest('button,a,input,div');
+ if(!b||b.textContent.indexOf('প্রবেশ')<0)return;
+ var n='S নাই';
+ try{n=(S.students||[]).length}catch(err){}
+ alert('পরীক্ষা: ছাত্র সংখ্যা '+n);
+},true);
 </script>
 </body>
 </html>
