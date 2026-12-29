@@ -573,3 +573,27 @@ setInterval(function(){
   });
 }, 1500);
    </script>
+<script>
+var openIdCardFix = openIdCard;
+openIdCard = function(text){
+  openIdCardFix(text);
+  var card = document.getElementById('idCard');
+  if(!card) return;
+  card.querySelectorAll('button').forEach(function(b){ b.remove(); });
+  var h = card.querySelector('h3');
+  if(h) h.textContent = h.textContent.replace('👦','').trim();
+  card.querySelectorAll('p').forEach(function(p){
+    if(p.textContent.includes('রোল:')){
+      p.innerHTML = p.innerHTML.replace('অভিভাবকের','').replace('অভিভাবক:','');
+    }
+  });
+};
+function downloadId(){
+  html2canvas(document.getElementById('idCard'), {useCORS:true, allowTaint:true}).then(function(canvas){
+    var a = document.createElement('a');
+    a.download = 'id-card.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+}
+</script>
