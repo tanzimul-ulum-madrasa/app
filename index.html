@@ -1054,6 +1054,33 @@ setInterval(function(){
  if(h&&h.textContent.indexOf('প্রবেশ')>-1)
   h.textContent='শিক্ষক / অভিভাবক লগইন';
 },300);
+setInterval(function(){
+ document.querySelectorAll('button').forEach(function(b){
+  if(b.textContent.trim()=='ঢুকুন')b.textContent='লগইন করুন';
+ });
+},300);
+window.addEventListener('click',function(e){
+ var b=e.target.closest('button');
+ if(!b||b.textContent.trim()!='লগইন করুন')return;
+ e.preventDefault();e.stopPropagation();
+ var role=document.getElementById('cRole').value;
+ var code=document.getElementById('cCode').value.trim();
+ var msg=document.getElementById('cMsg');
+ if(role=='teacher'&&code!='1230'){msg.textContent='কোড ভুল';return;}
+ msg.textContent='অপেক্ষা করুন...';
+ loadData().then(function(data){
+  window._data=data;msg.textContent='';
+  if(role=='teacher')return teacherPanel(data);
+  var s=(data.students||[]).find(function(x){
+   return Object.values(x).some(function(v){
+    return enD(String(v)).trim()==code;
+   });
+  });
+  if(!s){msg.textContent='এই আইডি নং পাওয়া যায়নি';return;}
+  window._student=s;
+  guardianPanel(data,s);
+ }).catch(function(){msg.textContent='তথ্য আনা যায়নি';});
+},true);
 </script>
 </body>
 </html>
