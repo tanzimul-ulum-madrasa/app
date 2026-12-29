@@ -347,5 +347,86 @@ document.addEventListener('click', function(e){
   });
   saveHisab(data);
 }, true);
+   </script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+function addIdButtons(){
+  document.querySelectorAll('div').forEach(function(d){
+    if(d.dataset.idbtn) return;
+    var t = d.textContent;
+    if(t.includes('রোল:') && t.includes('মোবাইল:') && t.length < 160){
+      var hasChild = Array.from(d.children).some(function(c){ return c.textContent.includes('রোল:') && c.textContent.includes('মোবাইল:'); });
+      if(hasChild) return;
+      d.dataset.idbtn = '1';
+      var btn = document.createElement('button');
+      btn.textContent = '🪪 আইডি কার্ড';
+      btn.style.cssText = 'background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:7px 12px;margin-top:8px;font-size:14px';
+      btn.onclick = function(ev){ ev.stopPropagation(); openIdCard(t); };
+      d.appendChild(btn);
+    }
+  });
+}
+setInterval(addIdButtons, 1500);
+
+function openIdCard(text){
+  var roll = (text.match(/রোল:\s*([^\s|]+)/) || [])[1] || '';
+  var mobile = (text.match(/মোবাইল:\s*([0-9+\-]+)/) || [])[1] || '';
+  var cls = (text.match(/শ্রেণি:\s*([^|]+)/) || [])[1] || '';
+  cls = cls.replace(/রোল:.*/, '').trim();
+  var name = text.split('শ্রেণি:')[0].trim().replace(/🪪.*/, '').trim();
+  var key = 'idphoto_' + name + '_' + roll;
+  var photo = localStorage.getItem(key) || '';
+  var qrData = encodeURIComponent('তানযীমুল উলূম হিফ্জ মাদ্রাসা\nনাম: ' + name + '\nশ্রেণি: ' + cls + '\nরোল: ' + roll + '\nমোবাইল: ' + mobile);
+
+  var old = document.getElementById('idBox'); if(old) old.remove();
+  var box = document.createElement('div');
+  box.id = 'idBox';
+  box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  box.innerHTML = '<div style="text-align:center;max-width:340px;width:100%">'
+    + '<div id="idCard" style="background:#fff;border-radius:16px;overflow:hidden;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.3)">'
+    + '<div style="background:#14532d;color:#fff;padding:14px 10px"><div style="font-size:19px;font-weight:bold">তানযীমুল উলূম হিফ্জ মাদ্রাসা</div>'
+    + '<div style="font-size:13px">মালভাঙ্গা, নাগেশ্বরী, কুড়িগ্রাম</div>'
+    + '<div style="display:inline-block;background:#f59e0b;color:#000;border-radius:20px;padding:2px 16px;margin-top:7px;font-weight:bold;font-size:13px">ছাত্র পরিচয়পত্র</div></div>'
+    + '<div style="padding:16px">'
+    + (photo ? '<img src="' + photo + '" style="width:105px;height:125px;object-fit:cover;border-radius:10px;border:3px solid #14532d">'
+             : '<div style="width:105px;height:125px;margin:auto;border-radius:10px;border:3px solid #14532d;background:#dcfce7;font-size:52px;line-height:125px">👦</div>')
+    + '<h3 style="margin:10px 0 4px;font-size:20px">' + name + '</h3>'
+    + '<p style="margin:3px 0">শ্রেণি: <b>' + cls + '</b> &nbsp;|&nbsp; রোল: <b>' + roll + '</b></p>'
+    + '<p style="margin:3px 0">অভিভাবকের মোবাইল: ' + mobile + '</p>'
+    + '<img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=' + qrData + '" style="width:96px;height:96px;margin-top:8px">'
+    + '<p style="margin:10px 0 0;text-align:right;font-size:13px">পরিচালকের স্বাক্ষর</p>'
+    + '</div></div>'
+    + '<label style="display:block;background:#fff;border-radius:10px;padding:11px;margin-top:12px;cursor:pointer">📷 ছবি যোগ করুন (ঐচ্ছিক)'
+    + '<input type="file" accept="image/*" style="display:none" onchange="saveIdPhoto(this,\'' + key.replace(/'/g,'') + '\')"></label>'
+    + '<button onclick="downloadId()" style="width:100%;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:12px;margin-top:9px;font-size:15px">⬇️ কার্ড ডাউনলোড করুন</button>'
+    + '<button onclick="document.getElementById(\'idBox\').remove()" style="width:100%;background:#374151;color:#fff;border:0;border-radius:10px;padding:12px;margin-top:9px">বন্ধ করুন</button>'
+    + '</div>';
+  document.body.appendChild(box);
+  window._idText = text;
+}
+function saveIdPhoto(input, key){
+  var file = input.files[0]; if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas');
+      var scale = Math.min(1, 400 / img.width);
+      c.width = img.width * scale; c.height = img.height * scale;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      localStorage.setItem(key, c.toDataURL('image/jpeg', 0.8));
+      openIdCard(window._idText);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function downloadId(){
+  html2canvas(document.getElementById('idCard')).then(function(canvas){
+    var a = document.createElement('a');
+    a.download = 'id-card.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+}
    </script>
 </body></html>
