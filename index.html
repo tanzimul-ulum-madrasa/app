@@ -597,3 +597,30 @@ function downloadId(){
   });
 }
 </script>
+<script>
+function enToBn(s){
+  return String(s).replace(/[0-9]/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; });
+}
+openIdCard = function(text){
+  window._idText = text;
+  var roll = (text.match(/রোল:\s*([0-9]+)/) || [])[1] || '';
+  var mobile = (text.match(/মোবাইল:\s*([0-9+\-]+)/) || [])[1] || '';
+  var cls = ((text.match(/শ্রেণি:\s*([^|]+)/) || [])[1] || '').replace(/রোল:.*/, '').trim();
+  var name = text.split('শ্রেণি:')[0].replace('👦','').trim();
+  var guardian = localStorage.getItem('guardian_' + mobile) || '';
+  var key = 'idphoto_' + name + '_' + roll;
+  var photo = localStorage.getItem(key) || '';
+  var qrData = encodeURIComponent('তানযীমুল উলূম হিফ্জ মাদ্রাসা\nনাম: ' + name + '\nপিতা: ' + guardian + '\nশ্রেণি: ' + cls + '\nআইডি নং: ' + roll + '\nমোবাইল: ' + mobile);
+
+  var old = document.getElementById('idBox'); if(old) old.remove();
+  var box = document.createElement('div');
+  box.id = 'idBox';
+  box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;overflow:auto;padding:16px';
+  box.innerHTML = '<div style="max-width:330px;margin:auto;text-align:center">'
+    + '<div id="idCard">'
+    + '<div style="background:#0a1f33;border-radius:18px;overflow:hidden;text-align:center;color:#fff">'
+    + '<div style="background:#12c2d4;padding:14px 10px 0">'
+    + '<div style="font-size:17px;color:#083344">مدرسة التحفيظ العلوم</div>'
+    + '<div style="font-size:21px;font-weight:bold;color:#083344">তানযীমুল উলূম হিফ্জ মাদ্রাসা</div>'
+    + (photo ? '<img src="' + photo + '" style="width:118px;height:118px;object-fit:cover;border-radius:50%;border:6px solid #12c2d4;margin:12px 0 -34px;position:relative;background:#fff">'
+           : '<div style="width:118px;height:
