@@ -428,5 +428,64 @@ function downloadId(){
     a.click();
   });
 }
+   </script><script>
+// ফরমে অভিভাবকের নামের ঘর যোগ করা
+setInterval(function(){
+  document.querySelectorAll('input').forEach(function(inp){
+    if(inp.placeholder && inp.placeholder.includes('অভিভাবকের মোবাইল') && !inp.dataset.guardian){
+      inp.dataset.guardian = '1';
+      var g = document.createElement('input');
+      g.id = 'guardianNameInput';
+      g.placeholder = 'অভিভাবকের নাম (ঐচ্ছিক)';
+      g.style.cssText = inp.style.cssText;
+      g.className = inp.className;
+      inp.parentNode.insertBefore(g, inp.nextSibling);
+    }
+  });
+}, 1500);
+
+// ছাত্র সেভের সময় অভিভাবকের নাম মনে রাখা
+document.addEventListener('click', function(e){
+  if(e.target.textContent.trim() === 'ছাত্র যোগ করুন'){
+    var g = document.getElementById('guardianNameInput');
+    var mobile = '';
+    document.querySelectorAll('input').forEach(function(inp){
+      if(inp.placeholder && inp.placeholder.includes('অভিভাবকের মোবাইল')) mobile = inp.value.trim();
+    });
+    if(g && g.value.trim() && mobile){
+      localStorage.setItem('guardian_' + mobile, g.value.trim());
+    }
+  }
+}, true);
+
+// আইডি কার্ডে অভিভাবকের নাম দেখানো ও বসানোর ব্যবস্থা
+var oldOpenIdCard = openIdCard;
+openIdCard = function(text){
+  oldOpenIdCard(text);
+  var mobile = (text.match(/মোবাইল:\s*([0-9+\-]+)/) || [])[1] || '';
+  var guardian = localStorage.getItem('guardian_' + mobile) || '';
+  var card = document.getElementById('idCard');
+  if(card && guardian){
+    var p = document.createElement('p');
+    p.style.cssText = 'margin:3px 0';
+    p.innerHTML = 'অভিভাবক: <b>' + guardian + '</b>';
+    var qr = card.querySelector('img[src*="qrserver"]');
+    if(qr) qr.parentNode.insertBefore(p, qr);
+  }
+  var box = document.getElementById('idBox');
+  if(box){
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'background:#fff;border-radius:10px;padding:10px;margin-top:9px;display:flex;gap:7px';
+    wrap.innerHTML = '<input id="guardianEdit" placeholder="অভিভাবকের নাম" value="' + guardian + '" style="flex:1;padding:9px;border:1px solid #ccc;border-radius:8px;min-width:0">'
+      + '<button style="background:#14532d;color:#fff;border:0;border-radius:8px;padding:9px 14px">সেভ</button>';
+    wrap.querySelector('button').onclick = function(){
+      var val = document.getElementById('guardianEdit').value.trim();
+      if(val) localStorage.setItem('guardian_' + mobile, val);
+      else localStorage.removeItem('guardian_' + mobile);
+      openIdCard(text);
+    };
+    box.firstElementChild.appendChild(wrap);
+  }
+};
    </script>
 </body></html>
