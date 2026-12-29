@@ -730,3 +730,22 @@ function admAddHomework(){
 <script>
 document.querySelector('.banner').after(document.getElementById('panel'));
 </script>
+<script>
+window.adminHome=function(){window.scrollTo({top:0,behavior:'smooth'})};
+window.menuGo=function(id){
+ if(window._role=='admin'){
+  if(id=='students')return admStudents();
+  if(id=='teachers')return admTeachers();
+  if(id=='att')return scanPanel();
+  if(id=='fees')return feePanel();
+  if(id=='results')return admResult();
+  if(id=='admissions')return admissionList();
+  if(id=='homework')return admHomework();
+  if(id=='subjects')return alert('সাবজেক্ট পরে যোগ করা যাইবো');
+  return}
+ if(window._role=='teacher')return teacherGo(id);
+ if(window._role=='guardian')return guardianGo(id);
+ if(id=='admissions'){var a=document.getElementById('aName');
+  a.scrollIntoView({behavior:'smooth'});a.focus();return}
+ alert('আগে লগইন করুন')};
+</script>
