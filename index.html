@@ -996,6 +996,17 @@ document.addEventListener('click',function(e){
  window.scrollTo({top:0,behavior:'smooth'});
  alert('অভিভাবক হিসাবে ঢুকছেন: '+me.name);
 },true);
+window.addEventListener('click',function(e){
+ var b=e.target.closest('button');
+ if(!b)return;
+ if(b.textContent.indexOf('প্রবেশ')<0)return;
+ var sel=document.querySelectorAll('select');
+ var inp=document.querySelectorAll('input');
+ var t='';
+ sel.forEach(function(s){t+=s.options[s.selectedIndex].text+' | '});
+ inp.forEach(function(i){if(i.value)t+=i.value+' | '});
+ alert('পরীক্ষা: '+t+'ছাত্র সংখ্যা: '+((S.students||[]).length));
+},true);
 </script>
 </body>
 </html>
