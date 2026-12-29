@@ -749,3 +749,28 @@ window.menuGo=function(id){
   a.scrollIntoView({behavior:'smooth'});a.focus();return}
  alert('আগে লগইন করুন')};
 </script>
+<script>
+function clsOpts(sel){
+ var list=['প্লে','নার্সারি','প্রথম শ্রেণি','দ্বিতীয় শ্রেণি','তৃতীয় শ্রেণি',
+ 'চতুর্থ শ্রেণি','পঞ্চম শ্রেণি','নূরানী','নাজেরা','হিফজ','কিতাব বিভাগ'];
+ return list.map(function(c){
+  return '<option'+(c==sel?' selected':'')+'>'+c+'</option>'}).join('')}
+window.admStudents=function(){
+ var d=window._data;
+ panel('<div class="card"><h3>ছাত্র যোগ করুন</h3>'
+ +'<input id="nName" placeholder="নাম">'
+ +'<select id="nCls">'+clsOpts()+'</select>'
+ +'<input id="nRoll" placeholder="রোল / আইডি নং (English)">'
+ +'<input id="nPhone" placeholder="অভিভাবকের মোবাইল (English)">'
+ +'<input id="nFather" placeholder="অভিভাবকের নাম (ঐচ্ছিক)">'
+ +'<button onclick="admAddStudent()">যোগ করুন</button>'
+ +'<hr><h3>ছাত্র আমদানি করুন</h3>'
+ +'<textarea id="importBox" rows="8" placeholder="সব ছাত্রের তথ্য এখানে পেস্ট করুন"></textarea>'
+ +'<button onclick="admImport()">সব ছাত্র যোগ করুন</button>'
+ +'<p id="importMsg"></p><hr><h3>ছাত্র তালিকা</h3>'
+ +(d.students||[]).map(function(s,i){
+  return '<p>'+bnD(enD(s.roll))+' <b>'+s.name+'</b> '+(s.cls||'')+' '+bnD(enD(s.phone))
+  +' <button style="background:#7c3aed" onclick="openIdCard(\''+s.name+'\',\''+(s.cls||'')+'\',\''+enD(s.roll)+'\',\''+enD(s.phone)+'\',\''+(s.guardian||'')+'\')">🪪</button>'
+  +' <button class="red" onclick="admDelStudent('+i+')">মুছুন</button></p>'
+ }).join('')+'</div>')};
+</script>
