@@ -258,5 +258,66 @@ document.addEventListener('click', function(e){
     document.body.appendChild(box);
   }
 }, true);
-</script>
+</script><script>
+document.addEventListener('click', function(e){
+  var el = e.target.closest('button, a, div');
+  if(!el || !el.textContent.includes('আয়-ব্যয়') || el.textContent.length > 40) return;
+  e.preventDefault(); e.stopPropagation();
+  var pass = prompt('পাসওয়ার্ড দিন');
+  if(pass !== '2580'){ if(pass !== null) alert('পাসওয়ার্ড ভুল হইছে'); return; }
+  showHisab();
+}, true);
+
+function getHisab(){ try{ return JSON.parse(localStorage.getItem('hisab') || '[]'); }catch(x){ return []; } }
+function saveHisab(d){ localStorage.setItem('hisab', JSON.stringify(d)); }
+
+function showHisab(){
+  var old = document.getElementById('hisabBox'); if(old) old.remove();
+  var data = getHisab();
+  var ay = 0, byay = 0;
+  data.forEach(function(r){ if(r.type==='আয়') ay += r.amount; else byay += r.amount; });
+  var today = new Date().toISOString().slice(0,10);
+  var rows = data.slice().reverse().map(function(r){
+    var i = data.indexOf(r);
+    return '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:9px 2px;text-align:left">'
+      + '<div><b>' + r.cat + '</b> ' + (r.note ? '- ' + r.note : '') + '<br><small>' + r.date + '</small></div>'
+      + '<div style="white-space:nowrap"><b style="color:' + (r.type==='আয়' ? '#16a34a' : '#dc2626') + '">' + (r.type==='আয়' ? '+' : '-') + r.amount + ' টাকা</b> '
+      + '<button onclick="delHisab(' + i + ')" style="border:0;background:#fee2e2;border-radius:6px;padding:3px 8px">মুছুন</button></div></div>';
+  }).join('') || '<p>এখনো কোনো হিসাব যোগ করা হয় নাই</p>';
+
+  var box = document.createElement('div');
+  box.id = 'hisabBox';
+  box.style.cssText = 'position:fixed;inset:0;background:#f3f4f6;z-index:9999;overflow:auto;padding:16px';
+  box.innerHTML = '<div style="max-width:560px;margin:auto;background:#fff;border-radius:14px;padding:20px">'
+    + '<h2 style="text-align:center;color:#14532d;margin:0 0 14px">💰 আয়-ব্যয় হিসাব</h2>'
+    + '<div style="display:flex;gap:8px;text-align:center;margin-bottom:16px">'
+    + '<div style="flex:1;background:#dcfce7;border-radius:10px;padding:10px">মোট আয়<br><b>' + ay + ' টাকা</b></div>'
+    + '<div style="flex:1;background:#fee2e2;border-radius:10px;padding:10px">মোট ব্যয়<br><b>' + byay + ' টাকা</b></div>'
+    + '<div style="flex:1;background:#dbeafe;border-radius:10px;padding:10px">হাতে আছে<br><b>' + (ay-byay) + ' টাকা</b></div></div>'
+    + '<label>ধরন</label><select id="hType" style="width:100%;padding:11px;margin:5px 0 10px;border:1px solid #ccc;border-radius:9px"><option>আয়</option><option>ব্যয়</option></select>'
+    + '<label>খাত</label><select id="hCat" style="width:100%;padding:11px;margin:5px 0 10px;border:1px solid #ccc;border-radius:9px">'
+    + '<option>ছাত্র বেতন</option><option>ভর্তি ফি</option><option>দান/সদকা</option><option>যাকাত</option>'
+    + '<option>শিক্ষক বেতন</option><option>খাবার</option><option>বিদ্যুৎ বিল</option><option>বই-খাতা</option><option>মেরামত</option><option>অন্যান্য</option></select>'
+    + '<label>তারিখ</label><input id="hDate" type="date" value="' + today + '" style="width:100%;padding:11px;margin:5px 0 10px;border:1px solid #ccc;border-radius:9px;box-sizing:border-box">'
+    + '<label>বিবরণ (না দিলেও চলবো)</label><input id="hNote" placeholder="যেমন: ডিসেম্বর মাসের বেতন" style="width:100%;padding:11px;margin:5px 0 10px;border:1px solid #ccc;border-radius:9px;box-sizing:border-box">'
+    + '<label>টাকার পরিমাণ</label><input id="hAmount" type="number" placeholder="টাকা" style="width:100%;padding:11px;margin:5px 0 12px;border:1px solid #ccc;border-radius:9px;box-sizing:border-box">'
+    + '<button onclick="addHisab()" style="width:100%;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:13px;font-size:16px">➕ যোগ করুন</button>'
+    + '<h3 style="margin:20px 0 6px">সব হিসাব</h3>' + rows
+    + '<button onclick="document.getElementById(\'hisabBox\').remove()" style="width:100%;background:#374151;color:#fff;border:0;border-radius:10px;padding:12px;margin-top:16px">বন্ধ করুন</button>'
+    + '</div>';
+  document.body.appendChild(box);
+}
+function addHisab(){
+  var amount = Number(document.getElementById('hAmount').value);
+  if(!amount){ alert('টাকার পরিমাণটা লিখেন'); return; }
+  var data = getHisab();
+  data.push({ type: document.getElementById('hType').value, cat: document.getElementById('hCat').value,
+    date: document.getElementById('hDate').value, note: document.getElementById('hNote').value, amount: amount });
+  saveHisab(data); showHisab();
+}
+function delHisab(i){
+  if(!confirm('এই হিসাবটা মুইছা ফেলবেন?')) return;
+  var data = getHisab(); data.splice(i,1); saveHisab(data); showHisab();
+}
+   </script>
 </body></html>
