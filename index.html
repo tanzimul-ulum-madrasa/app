@@ -789,3 +789,45 @@ window.clsOpts=function(sel){
  return list.map(function(c){
   return '<option'+(c==sel?' selected':'')+'>'+c+'</option>'}).join('')};
 </script>
+<script>
+window.saveAll=function(cb){
+ var d=window._data,f={};
+ ['students','fees','attendance','results','teachers','homework']
+ .forEach(function(k){f[k]=fv(d[k]||[])});
+ f.subjects=fv(d.subjects||{});
+ fetch(FS,{method:'PATCH',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({fields:f})})
+ .then(function(r){if(cb)cb(r.ok)})};
+window.admSubjects=function(){
+ var d=window._data;
+ if(!d.subjects||Array.isArray(d.subjects))d.subjects={};
+ var cls=window._subCls||'প্লে';
+ var list=d.subjects[cls]||[];
+ panel('<div class="card"><h3>📖 সাবজেক্ট</h3>'
+ +'<select id="nSubCls">'+clsOpts(cls)+'</select>'
+ +'<button class="blue" onclick="window._subCls=document.getElementById(\'nSubCls\').value;admSubjects()">শ্রেণি দেখুন</button>'
+ +'<input id="nSubName" placeholder="নতুন সাবজেক্টের নাম">'
+ +'<button onclick="admAddSubject()">যোগ করুন</button><hr>'
+ +(list.map(function(s,i){
+  return '<p>'+bnD(i+1)+'. '+s
+  +' <button class="red" onclick="admDelSubject('+i+')">মুছুন</button></p>'
+ }).join('')||'<p>এই শ্রেণিতে কোনো সাবজেক্ট নাই</p>')+'</div>')};
+window.admAddSubject=function(){
+ var d=window._data;
+ var cls=document.getElementById('nSubCls').value;
+ var n=document.getElementById('nSubName').value.trim();
+ if(!n)return alert('সাবজেক্টের নাম লিখুন');
+ window._subCls=cls;
+ if(!d.subjects||Array.isArray(d.subjects))d.subjects={};
+ d.subjects[cls]=d.subjects[cls]||[];
+ if(d.subjects[cls].indexOf(n)<0)d.subjects[cls].push(n);
+ saveAll(function(){admSubjects()})};
+window.admDelSubject=function(i){
+ if(!confirm('মুছবেন?'))return;
+ window._data.subjects[window._subCls||'প্লে'].splice(i,1);
+ saveAll(function(){admSubjects()})};
+var _oldMenuGo=window.menuGo;
+window.menuGo=function(id){
+ if(window._role=='admin'&&id=='subjects')return admSubjects();
+ _oldMenuGo(id)};
+</script>
