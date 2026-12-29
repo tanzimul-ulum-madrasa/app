@@ -1049,6 +1049,11 @@ window.addEventListener('click',function(e){
   guardianPanel(data,s);
  }).catch(function(){msg.textContent='তথ্য আনা যায়নি';});
 },true);
+setInterval(function(){
+ var h=document.querySelector('#codeBox h3');
+ if(h&&h.textContent.indexOf('প্রবেশ')>-1)
+  h.textContent='শিক্ষক / অভিভাবক লগইন';
+},300);
 </script>
 </body>
 </html>
