@@ -597,3 +597,133 @@ window.menuGo=function(id){
   a.scrollIntoView({behavior:'smooth'});a.focus();return}
  alert('আগে লগইন করুন')};
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+try{firebase.initializeApp(window.FIREBASE_CONFIG||{
+ apiKey:"AIzaSyDUMMY",authDomain:"x.firebaseapp.com",projectId:"x"})}catch(e){}
+window.login=window.doLogin=window.adminLogin=function(){
+ var em=document.querySelector('#loginBox input[type=email]').value.trim();
+ var pw=document.querySelector('#loginBox input[type=password]').value;
+ firebase.auth().signInWithEmailAndPassword(em,pw).then(function(){
+  window._role='admin';
+  document.getElementById('loginBox').style.display='none';
+  alert('✅ অ্যাডমিন লগইন হইছে');
+  if(typeof show=='function')show('students');
+ }).catch(function(e){alert('❌ লগইন হয় নাই: '+e.message)})};
+</script><script>
+var app2=firebase.initializeApp({
+ apiKey:"AIzaSyAamAkrbO8o6j-RHvKAznKBOEf9H6elqgs",
+ authDomain:"tanzimul-ulum-madrasa.firebaseapp.com",
+ projectId:"tanzimul-ulum-madrasa"},"admin2");
+window.login=function(){
+ var em=document.getElementById('email').value.trim();
+ var pw=document.getElementById('pass').value;
+ document.getElementById('msg').textContent='অপেক্ষা করুন...';
+ app2.auth().signInWithEmailAndPassword(em,pw).then(function(){
+  window._role='admin';
+  document.getElementById('loginBox').classList.add('hidden');
+  var b=document.getElementById('logoutBtn');
+  b.classList.remove('hidden');
+  b.onclick=function(){location.reload()};
+  loadData().then(function(d){window._data=d;
+   alert('✅ অ্যাডমিন লগইন হইছে');adminHome()});
+ }).catch(function(){
+  document.getElementById('msg').textContent=
+  'লগইন হয়নি, ইমেইল ও পাসওয়ার্ড দেখুন'})};
+function saveAll(cb){
+ var d=window._data,f={};
+ ['students','fees','attendance','results','teachers','homework']
+ .forEach(function(k){f[k]=fv(d[k]||[])});
+ fetch(FS,{method:'PATCH',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({fields:f})})
+ .then(function(r){if(cb)cb(r.ok)})}
+function adminHome(){
+ var d=window._data;
+ panel('<div class="card"><h3>👑 অ্যাডমিন প্যানেল</h3>'
+ +'<p>ছাত্র: '+bnD((d.students||[]).length)+' জন | শিক্ষক: '
+ +bnD((d.teachers||[]).length)+' জন</p>'
+ +'<button onclick="admStudents()">🎓 ছাত্র যোগ / তালিকা</button>'
+ +'<button onclick="admTeachers()">👨‍🏫 শিক্ষক যোগ</button>'
+ +'<button onclick="admResult()">📝 রেজাল্ট যোগ</button>'
+ +'<button onclick="admHomework()">📚 হোমওয়ার্ক দিন</button>'
+ +'<button onclick="feePanel()">💰 বেতন উঠান</button>'
+ +'<button onclick="admissionList()">📥 ভর্তি আবেদন</button></div>')}
+window.show=function(){adminHome()};
+function admStudents(){
+ var d=window._data;
+ panel('<div class="card"><h3>ছাত্র যোগ করুন</h3>'
+ +'<input id="nName" placeholder="নাম">'
+ +'<input id="nCls" placeholder="শ্রেণি, যেমন: প্রথম শ্রেণি">'
+ +'<input id="nRoll" placeholder="আইডি নং (English)">'
+ +'<input id="nPhone" placeholder="অভিভাবকের মোবাইল (English)">'
+ +'<input id="nFather" placeholder="পিতার নাম">'
+ +'<button onclick="admAddStudent()">যোগ করুন</button><hr>'
+ +(d.students||[]).map(function(s,i){
+  return '<p>'+bnD(enD(s.roll))+' <b>'+s.name+'</b> '+(s.cls||'')
+  +' <button class="red" onclick="admDelStudent('+i+')">মুছুন</button></p>'
+ }).join('')+'</div>')}
+function admAddStudent(){
+ var d=window._data;d.students=d.students||[];
+ d.students.push({id:Date.now(),
+  name:document.getElementById('nName').value.trim(),
+  cls:document.getElementById('nCls').value.trim(),
+  roll:document.getElementById('nRoll').value.trim(),
+  phone:document.getElementById('nPhone').value.trim(),
+  guardian:document.getElementById('nFather').value.trim()});
+ saveAll(function(ok){alert(ok?'ছাত্র যোগ হইছে ✅':'হয়নি');admStudents()})}
+function admDelStudent(i){
+ if(!confirm('মুছবেন?'))return;
+ window._data.students.splice(i,1);
+ saveAll(function(){admStudents()})}
+function admTeachers(){
+ panel('<div class="card"><h3>শিক্ষক যোগ করুন</h3>'
+ +'<input id="nTName" placeholder="নাম">'
+ +'<input id="nTSub" placeholder="পদবি / বিষয়">'
+ +'<input id="nTPhone" placeholder="মোবাইল (English)">'
+ +'<button onclick="admAddTeacher()">যোগ করুন</button></div>')}
+function admAddTeacher(){
+ var d=window._data;d.teachers=d.teachers||[];
+ d.teachers.push({id:Date.now(),
+  name:document.getElementById('nTName').value.trim(),
+  sub:document.getElementById('nTSub').value.trim(),
+  phone:document.getElementById('nTPhone').value.trim()});
+ saveAll(function(ok){alert(ok?'শিক্ষক যোগ হইছে ✅':'হয়নি');adminHome()})}
+function stuOpts(){
+ return (window._data.students||[]).map(function(s){
+  return '<option value="'+s.id+'">'+s.name+' ('+(s.cls||'')+')</option>'
+ }).join('')}
+function admResult(){
+ panel('<div class="card"><h3>রেজাল্ট যোগ করুন</h3>'
+ +'<select id="nRStu">'+stuOpts()+'</select>'
+ +'<input id="nRExam" placeholder="পরীক্ষা, যেমন: বার্ষিক">'
+ +'<input id="nRSub" placeholder="বিষয়, যেমন: আরবী">'
+ +'<input id="nRMark" type="number" placeholder="প্রাপ্ত নম্বর (English)">'
+ +'<input id="nRTotal" type="number" placeholder="পূর্ণমান (English)">'
+ +'<button onclick="admAddResult()">জমা করুন</button></div>')}
+function admAddResult(){
+ var m=+document.getElementById('nRMark').value;
+ var t=+document.getElementById('nRTotal').value;
+ if(t>0&&m>t)return alert('প্রাপ্ত নম্বর পূর্ণমানের বেশি হইতে পারে না');
+ var d=window._data;d.results=d.results||[];
+ d.results.unshift({id:Date.now(),
+  sid:document.getElementById('nRStu').value,
+  exam:document.getElementById('nRExam').value.trim(),
+  subject:document.getElementById('nRSub').value.trim(),
+  mark:String(m),total:String(t)});
+ saveAll(function(ok){alert(ok?'রেজাল্ট জমা হইছে ✅':'হয়নি');adminHome()})}
+function admHomework(){
+ panel('<div class="card"><h3>হোমওয়ার্ক দিন</h3>'
+ +'<input id="nHClS" placeholder="শ্রেণি, যেমন: প্রথম শ্রেণি">'
+ +'<input id="nHSub" placeholder="বিষয়">'
+ +'<textarea id="nHText" placeholder="হোমওয়ার্ক লিখুন"></textarea>'
+ +'<button onclick="admAddHomework()">পাঠান</button></div>')}
+function admAddHomework(){
+ var d=window._data;d.homework=d.homework||[];
+ d.homework.unshift({id:Date.now(),
+  cls:document.getElementById('nHClS').value.trim(),
+  subject:document.getElementById('nHSub').value.trim(),
+  date:new Date().toISOString().slice(0,10),
+  text:document.getElementById('nHText').value.trim()});
+ saveAll(function(ok){alert(ok?'হোমওয়ার্ক গেছে ✅':'হয়নি');adminHome()})}
+   </script>
