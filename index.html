@@ -319,5 +319,33 @@ function delHisab(i){
   if(!confirm('এই হিসাবটা মুইছা ফেলবেন?')) return;
   var data = getHisab(); data.splice(i,1); saveHisab(data); showHisab();
 }
+   </script><script>
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('button');
+  if(!btn || btn.textContent.trim() !== 'জমা করুন') return;
+
+  var amountInput = document.querySelector('input[placeholder="টাকার পরিমাণ"]');
+  var monthInput = document.querySelector('input[placeholder^="মাস"]');
+  var khatInput = document.querySelector('input[placeholder^="খাত"]');
+  var studentSelect = amountInput ? amountInput.closest('div').parentElement.querySelector('select') : null;
+  if(!studentSelect) studentSelect = document.querySelector('select');
+
+  var amount = amountInput ? Number(amountInput.value) : 0;
+  if(!amount) return;
+
+  var student = studentSelect ? studentSelect.options[studentSelect.selectedIndex].text : '';
+  var month = monthInput ? monthInput.value : '';
+  var khat = khatInput && khatInput.value ? khatInput.value : 'বেতন';
+
+  var data = getHisab();
+  data.push({
+    type: 'আয়',
+    cat: 'ছাত্র বেতন',
+    date: new Date().toISOString().slice(0,10),
+    note: student + (month ? ', ' + month : '') + ', ' + khat,
+    amount: amount
+  });
+  saveHisab(data);
+}, true);
    </script>
 </body></html>
