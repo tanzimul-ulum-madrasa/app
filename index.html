@@ -952,6 +952,25 @@ document.addEventListener('click',function(e){
  if(mine[t])return mine[t]();
  locked();
 },true);
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');
+ if(!b||b.textContent.trim()!='প্রবেশ করুন')return;
+ var box=b.parentElement;
+ var sel=box.querySelectorAll('select'),inp=box.querySelector('input');
+ if(!sel[0]||sel[0].value.indexOf('অভিভাবক')<0&&
+    sel[0].options[sel[0].selectedIndex].text.indexOf('অভিভাবক')<0)return;
+ e.preventDefault();e.stopPropagation();
+ var cls=sel[1].options[sel[1].selectedIndex].text.trim();
+ var v=inp.value.trim();
+ var me=(S.students||[]).find(function(x){
+  return (x.class==cls||x.cls==cls)&&
+   (String(x.roll)==v||String(x.id)==v||String(x.mobile)==v);
+ });
+ if(!me)return alert('এই শ্রেণিতে এই আইডি নং পাওয়া যায়নি');
+ window._role='guardian';window._me=me;
+ window.scrollTo({top:0,behavior:'smooth'});
+ alert('অভিভাবক হিসাবে ঢুকছেন: '+me.name+'। এখন উপরের মেনু বাটনে চাপ দেন।');
+},true);
 </script>
 </body>
 </html>
