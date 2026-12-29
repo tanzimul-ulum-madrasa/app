@@ -816,5 +816,104 @@ function markScan(txt){
   });
  }
 },true);
-</script></body>
+function goSec(txt){
+ var p=document.getElementById('codePanel');if(p)p.remove();
+ var els=document.querySelectorAll('h2,h3,h4');
+ for(var i=0;i<els.length;i++){
+  if(els[i].textContent.indexOf(txt)>-1){
+   els[i].scrollIntoView({behavior:'smooth'});return;
+  }
+ }
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function locked(){alert('এইটা শুধু অ্যাডমিনের জন্য');}
+function menuBtn(label,fn,ok){
+ return '<button class="'+(ok?'':'gray')+'" style="width:100%;margin:5px 0;text-align:left" onclick="'+fn+'">'
+ +(ok?'✅ ':'🔒 ')+label+'</button>';
+}
+function menuPanel(role,data,s){
+ var t=role=='teacher';
+ var h='<div class="card"><h3>'+(t?'শিক্ষক মেনু':'অভিভাবক মেনু')+'</h3>'
+ +menuBtn('হোম',"goSec('তানযীমুল')",1)
+ +menuBtn('নোটিশ বোর্ড',"goSec('নোটিশ')",1)
+ +menuBtn('পরিচালকের বাণী',"goSec('পরিচালক')",1)
+ +menuBtn('বৈশিষ্ট্য সমূহ',"goSec('বৈশিষ্ট্য')",1);
+ if(t){
+  h+=menuBtn('কার্ড স্ক্যান কইরা হাজিরা','scanPanel()',1)
+  +menuBtn('শিক্ষার্থী তালিকা','studentList()',1)
+  +menuBtn('শিক্ষক তালিকা ও আইডি কার্ড','teacherList()',1)
+  +menuBtn('বেতন উঠানো','feePanel()',1)
+  +menuBtn('ভর্তির আবেদন দেখা','admissionList()',1)
+  +menuBtn('রেজাল্ট দেখা','studentList()',1)
+  +menuBtn('আয়-ব্যয়','locked()',0)
+  +menuBtn('নোটিশ লেখা','locked()',0)
+  +menuBtn('ছাত্র/শিক্ষক বাদ দেওয়া','locked()',0);
+ }else{
+  h+=menuBtn('আমার সন্তানের তথ্য','guardianInfo()',1)
+  +menuBtn('আমার সন্তানের রেজাল্ট','guardianInfo()',1)
+  +menuBtn('আমার সন্তানের বেতন','guardianInfo()',1)
+  +menuBtn('অন্য ছাত্রদের তথ্য','locked()',0)
+  +menuBtn('বেতন জমা দেওয়া','locked()',0)
+  +menuBtn('আয়-ব্যয়','locked()',0);
+ }
+ panel(h+'</div>');
+}var _oldGuardian=guardianPanel;
+teacherPanel=function(data){menuPanel('teacher',data)};
+guardianPanel=function(data,s){
+ window._student=s;menuPanel('guardian',data,s);
+};
+function guardianInfo(){_oldGuardian(window._data,window._student)}
+function studentList(){
+ var data=window._data;
+ panel('<div class="card"><h3>শিক্ষার্থী: '+bnD((data.students||[]).length)+' জন</h3>'
+ +(data.students||[]).map(function(s){
+   return '<p>'+bnD(enD(s.roll||''))+' <b>'+s.name+'</b> '+(s.cls||'')+'</p>';
+  }).join('')+'</div>');
+}
+function teacherList(){
+ var data=window._data;
+ panel('<div class="card"><h3>শিক্ষকগণ</h3>'
+ +(data.teachers||[]).map(function(t,i){
+   return '<p><b>'+t.name+'</b> | '+(t.sub||'')+' | '+bnD(enD(t.phone||''))
+   +' <button class="blue" onclick="teacherCard('+i+')">🪪 আইডি কার্ড</button></p>';
+  }).join('')+'</div>');
+}
+function admissionList(){
+ var data=window._data;
+ panel('<div class="card"><h3>ভর্তির আবেদন</h3>'
+ +((data.admissions||[]).map(function(a){
+   return '<p><b>'+(a.name||'')+'</b> '+(a.cls||'')+' | '+bnD(enD(a.phone||''))+'</p>';
+  }).join('')||'<p>আবেদন নাই</p>')+'</div>');
+}function feePanel(){
+ var data=window._data;
+ panel('<div class="card"><h3>বেতন উঠানো</h3>'
+ +'<select id="fStudent">'
+ +(data.students||[]).map(function(s){
+   return '<option value="'+s.id+'">'+s.name+' ('+(s.cls||'')+'-'+enD(s.roll||'')+')</option>';
+  }).join('')+'</select>'
+ +'<input id="fMonth" placeholder="মাস, যেমন: জানুয়ারি">'
+ +'<input id="fAmt" type="number" inputmode="numeric" placeholder="টাকার পরিমাণ (English)">'
+ +'<button onclick="saveFee()">বেতন জমা করুন</button><p id="fMsg"></p></div>');
+}
+function saveFee(){
+ var sid=document.getElementById('fStudent').value;
+ var month=document.getElementById('fMonth').value.trim();
+ var amt=+document.getElementById('fAmt').value;
+ var msg=document.getElementById('fMsg');
+ if(!sid||!month||!amt){msg.textContent='সব ঘর পূরণ করুন';return;}
+ msg.textContent='অপেক্ষা করুন...';
+ loadData().then(function(data){
+  var fees=data.fees||[];
+  fees.unshift({id:Date.now(),sid:sid,month:month,type:'বেতন',amt:amt,
+   date:new Date().toISOString().slice(0,10)});
+  fetch(FS+'&updateMask.fieldPaths=fees',{
+   method:'PATCH',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({fields:{fees:fv(fees)}})
+  }).then(function(r){
+   msg.textContent=r.ok?'বেতন জমা হইছে ✅':'জমা হয়নি, আবার চেষ্টা করুন';
+  });
+ });
+}
+</script>
+</body>
 </html>
