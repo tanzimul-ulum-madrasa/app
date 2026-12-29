@@ -774,3 +774,9 @@ window.admStudents=function(){
   +' <button class="red" onclick="admDelStudent('+i+')">মুছুন</button></p>'
  }).join('')+'</div>')};
 </script>
+<script>
+window.clsOpts=function(sel){
+ var list=['ইয়াজদহম','দহম','মিজান','নাহবেমির','হেদায়াতুন্নাহু','কাফিয়া'];
+ return list.map(function(c){
+  return '<option'+(c==sel?' selected':'')+'>'+c+'</option>'}).join('')};
+</script>
