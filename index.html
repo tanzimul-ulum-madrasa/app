@@ -914,6 +914,44 @@ function saveFee(){
   });
  });
 }
+menuPanel=function(role,data,s){
+ window._role=role;
+ var p=document.getElementById('codePanel');if(p)p.remove();
+ window.scrollTo({top:0,behavior:'smooth'});
+ alert(role=='teacher'
+  ?'শিক্ষক হিসাবে ঢুকছেন। এখন উপরের মেনু বাটনে চাপ দেন।'
+  :'অভিভাবক হিসাবে ঢুকছেন। এখন উপরের মেনু বাটনে চাপ দেন।');
+};
+document.addEventListener('click',function(e){
+ if(!window._role)return;
+ if(!document.getElementById('app').classList.contains('hidden'))return;
+ var b=e.target.closest('button');if(!b)return;
+ var t=b.textContent.replace(/[^ঀ-৿\- ]/g,'').trim();
+ var map={
+  'হোম':function(){goSec('তানযীমুল')},
+  'নোটিশ বোর্ড':function(){goSec('নোটিশ')},
+  'পরিচালকের বাণী':function(){goSec('পরিচালক')},
+  'বৈশিষ্ট্য':function(){goSec('বৈশিষ্ট্য')},
+  'হোমওয়ার্ক':function(){goSec('হোমওয়ার্ক')}
+ };
+ var teacher={
+  'শিক্ষার্থী':studentList,'শিক্ষক':teacherList,
+  'হাজিরা':scanPanel,'বেতন':feePanel,
+  'পরীক্ষা':studentList,'ভর্তি আবেদন':admissionList
+ };
+ var guardian={
+  'শিক্ষার্থী':guardianInfo,'হাজিরা':guardianInfo,
+  'বেতন':guardianInfo,'পরীক্ষা':guardianInfo
+ };
+ var all=['হোম','নোটিশ বোর্ড','পরিচালকের বাণী','বৈশিষ্ট্য','শিক্ষার্থী',
+  'শিক্ষক','হাজিরা','বেতন','আয়-ব্যয়','পরীক্ষা','ভর্তি আবেদন','হোমওয়ার্ক','সাবজেক্ট'];
+ if(all.indexOf(t)<0)return;
+ e.preventDefault();e.stopPropagation();
+ if(map[t])return map[t]();
+ var mine=window._role=='teacher'?teacher:guardian;
+ if(mine[t])return mine[t]();
+ locked();
+},true);
 </script>
 </body>
 </html>
