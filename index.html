@@ -527,3 +527,16 @@ document.addEventListener('click', function(e){
   }
 }, true);
      </script>
+<script>
+var openIdCardColor = openIdCard;
+openIdCard = function(text){
+  openIdCardColor(text);
+  var card = document.getElementById('idCard');
+  if(card){
+    card.style.background = 'linear-gradient(180deg, #fff8e1 0%, #fde9b8 55%, #f5d67b 100%)';
+    card.style.border = '2px solid #b8860b';
+    var inner = card.children[1];
+    if(inner) inner.style.background = 'transparent';
+  }
+};
+</script>
