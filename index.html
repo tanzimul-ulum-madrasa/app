@@ -583,3 +583,17 @@ function showReceipt(title,rows){
  +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'mBox\',\'marksheet.png\')">⬇️ মার্কশিট ডাউনলোড</button></div>')}
 </script>
 </body></html>
+<script>
+document.querySelector('.menu').after(document.getElementById('panel'));
+window.toggleBox=function(id){var e=document.getElementById(id);
+ e.style.display=e.style.display=='block'?'none':'block';
+ e.scrollIntoView({behavior:'smooth'})};
+window.goHome=function(){closePanel();window.scrollTo({top:0,behavior:'smooth'})};
+window.menuGo=function(id){
+ if(window._role=='admin')return show(id);
+ if(window._role=='teacher')return teacherGo(id);
+ if(window._role=='guardian')return guardianGo(id);
+ if(id=='admissions'){var a=document.getElementById('aName');
+  a.scrollIntoView({behavior:'smooth'});a.focus();return}
+ alert('আগে লগইন করুন')};
+</script>
