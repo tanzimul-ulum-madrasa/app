@@ -540,3 +540,36 @@ openIdCard = function(text){
   }
 };
 </script>
+<script>
+function bnToEn(s){
+  return s.replace(/[০-৯]/g, function(d){ return '০১২৩৪৫৬৭৮৯'.indexOf(d); });
+}
+setInterval(function(){
+  document.querySelectorAll('button').forEach(function(btn){
+    if(btn.textContent.trim() !== 'মুছুন' || btn.dataset.idbtn2) return;
+    btn.dataset.idbtn2 = '1';
+    var old = btn.nextElementSibling;
+    if(old && old.textContent.trim() === '🪪') old.remove();
+    var row = btn.parentElement;
+    while(row && !/[০-৯0-9]{11}/.test(row.textContent)){
+      row = row.parentElement;
+    }
+    if(!row) return;
+    var text = row.textContent.replace('মুছুন','').replace('🪪','').trim();
+    var mobileBn = (text.match(/[০-৯0-9]{11}/) || [])[0] || '';
+    var rollBn = (text.match(/[০-৯0-9]+/) || [])[0] || '';
+    var name = text.replace(rollBn,'').replace(mobileBn,'').trim();
+    var b = document.createElement('button');
+    b.textContent = '🪪';
+    b.style.cssText = 'background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:9px 12px;margin-left:6px;font-size:15px';
+    b.onclick = function(){
+      var cls = '';
+      document.querySelectorAll('select').forEach(function(s){
+        if(s.value.includes('শ্রেণি')) cls = s.value;
+      });
+      openIdCard(name + ' শ্রেণি: ' + cls + ' রোল: ' + bnToEn(rollBn) + ' মোবাইল: ' + bnToEn(mobileBn));
+    };
+    btn.parentNode.insertBefore(b, btn.nextSibling);
+  });
+}, 1500);
+   </script>
