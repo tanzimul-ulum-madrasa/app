@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>তানযীমুল উলূম হিফ্জ মাদ্রাসা</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#f0fdf4;color:#111}
+header{background:#14532d;color:#fff;padding:14px;text-align:center}
+header h2{margin:0;font-size:20px}
+header p{margin:3px 0 0;font-size:13px}
+main{max-width:560px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:13px;box-shadow:0 1px 5px rgba(0,0,0,.12)}
+input,select,textarea{width:100%;padding:11px;border:1px solid #bbb;border-radius:9px;margin:5px 0;font-size:15px}
+button{border:0;border-radius:9px;padding:11px 14px;font-size:15px;cursor:pointer}
+.btn{background:#16a34a;color:#fff;width:100%}
+.btn2{background:#14532d;color:#fff}
+.btnR{background:#dc2626;color:#fff}
+.btnP{background:#7c3aed;color:#fff}
+.btnO{background:#f59e0b;color:#000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{background:#dcfce7;padding:17px 6px;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:7px;border-bottom:1px solid #eee;padding:9px 0}
+.small{font-size:13px;color:#555}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #ccc;padding:7px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h2>তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>
+<p>মালভাঙ্গা, নাগেশ্বরী, কুড়িগ্রাম</p>
+</header>
+<main><section id="login" class="card">
+<h3>অ্যাপে প্রবেশ করুন</h3>
+<select id="role" onchange="roleChange()">
+<option value="admin">পরিচালক</option>
+<option value="teacher">শিক্ষক</option>
+<option value="guardian">অভিভাবক</option>
+</select>
+<select id="gClass" class="hidden">
+<option value="">শ্রেণি বাছুন</option>
+<option>নূরানী</option><option>প্রথম</option>
+<option>দ্বিতীয়</option><option>তৃতীয়</option>
+<option>চতুর্থ</option><option>পঞ্চম</option>
+<option>হিফ্জ</option><option>নাজেরা</option>
+</select>
+<input id="code" type="number" inputmode="numeric" placeholder="কোড / আইডি নং (English)">
+<button class="btn" onclick="login()">প্রবেশ করুন</button>
+<button class="btnO" style="width:100%;margin-top:8px" onclick="showSec('admission')">ভর্তির আবেদন করুন</button>
+</section>
+
+<section id="home" class="card hidden">
+<h3 id="welcome"></h3>
+<div class="grid" id="menu">
+<button onclick="showSec('students')">👨‍🎓 শিক্ষার্থী</button>
+<button onclick="showSec('teachers')">👨‍🏫 শিক্ষক</button>
+<button onclick="showSec('attendance')">✅ হাজিরা</button>
+<button onclick="showSec('admissionList')">📝 ভর্তির আবেদন</button>
+<button onclick="showSec('fees')">💰 বেতন ও রশিদ</button>
+<button onclick="showSec('results')">🏆 রেজাল্ট ও মার্কশিট</button>
+</div>
+<button class="btnR" style="width:100%;margin-top:12px" onclick="location.reload()">বের হয়ে যান</button>
+</section>
+<div id="sec"></div>
+</main><script>
+let DB=JSON.parse(localStorage.getItem('madrasa2')||'{"students":[],"teachers":[],"admissions":[],"fees":[],"results":[],"att":[]}');
+let ME={role:'',student:null};
+function save(){localStorage.setItem('madrasa2',JSON.stringify(DB))}
+function bn(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])}
+function $(id){return document.getElementById(id)}
+function roleChange(){
+ $('gClass').classList.toggle('hidden',$('role').value!='guardian');
+ $('code').placeholder=$('role').value=='guardian'?'বাচ্চার আইডি নং (English)':'কোড (English)';
+}
+function login(){
+ let r=$('role').value,c=$('code').value.trim();
+ if(r=='admin'&&c!='2580')return alert('কোড ভুল');
+ if(r=='teacher'&&c!='1230')return alert('কোড ভুল');
+ if(r=='guardian'){
+  let s=DB.students.find(x=>x.cls==$('gClass').value&&String(x.id)==c);
+  if(!s)return alert('এই শ্রেণিতে এই আইডি নং পাওয়া যায়নি');
+  ME.student=s;
+ }
+ ME.role=r;
+ $('login').classList.add('hidden');
+ $('home').classList.remove('hidden');
+ $('welcome').textContent=r=='admin'?'আসসালামু আলাইকুম, পরিচালক':r=='teacher'?'আসসালামু আলাইকুম, শিক্ষক':'আসসালামু আলাইকুম, অভিভাবক';
+ if(r=='guardian')showSec('guardian');
+}
+function showSec(name){
+ if(name=='admission')return admissionForm();
+ if(!ME.role)return alert('আগে প্রবেশ করুন');
+ ({students:students,teachers:teachers,attendance:attendance,admissionList:admissionList,fees:fees,results:results,guardian:guardianView}[name])();
+ window.scrollTo(0,document.body.scrollHeight);
+}function clsOpts(sel){
+ return ['নূরানী','প্রথম','দ্বিতীয়','তৃতীয়','চতুর্থ','পঞ্চম','হিফ্জ','নাজেরা']
+ .map(c=>`<option ${c==sel?'selected':''}>${c}</option>`).join('');
+}
+function students(){
+ let h='<div class="card"><h3>শিক্ষার্থী</h3>';
+ h+='<select id="fCls" onchange="students()"><option value="">সব শ্রেণি</option>'+clsOpts(window._fc||'')+'</select>';
+ let list=DB.students.filter(s=>!window._fc||s.cls==window._fc);
+ h+=list.map(s=>`<div class="row"><div><b>${s.name}</b><div class="small">${s.cls} শ্রেণি • আইডি: ${bn(s.id)} • রোল: ${bn(s.roll||'')}</div></div>
+ <button class="btn2" onclick="idCard('s','${s.cls}',${s.id})">আইডি কার্ড</button>
+ ${ME.role=='admin'?`<button class="btnR" onclick="delStudent('${s.cls}',${s.id})">মুছুন</button>`:''}</div>`).join('')||'<p>কোনো শিক্ষার্থী নেই</p>';
+ if(ME.role=='admin')h+=`<hr><h4>নতুন শিক্ষার্থী</h4>
+ <input id="sName" placeholder="নাম">
+ <select id="sCls">${clsOpts()}</select>
+ <input id="sId" type="number" placeholder="আইডি নং (English)">
+ <input id="sRoll" type="number" placeholder="রোল (English)">
+ <input id="sFather" placeholder="পিতার নাম">
+ <input id="sMother" placeholder="মাতার নাম">
+ <input id="sMobile" type="number" placeholder="অভিভাবকের মোবাইল (English)">
+ <input id="sBlood" placeholder="রক্তের গ্রুপ">
+ <label class="small">ছবি (না দিলেও চলবে)</label>
+ <input id="sPhoto" type="file" accept="image/*">
+ <button class="btn" onclick="addStudent()">যোগ করুন</button>`;
+ $('sec').innerHTML=h+'</div>';
+ let f=$('fCls');f.value=window._fc||'';
+ f.onchange=()=>{window._fc=f.value;students()};
+}function addStudent(){
+ let id=$('sId').value.trim(),cls=$('sCls').value;
+ if(!$('sName').value||!id)return alert('নাম আর আইডি নং দিন');
+ if(DB.students.some(s=>s.cls==cls&&String(s.id)==id))
+  return alert('এই শ্রেণিতে এই আইডি নং আগেই আছে');
+ let s={name:$('sName').value,cls:cls,id:id,roll:$('sRoll').value,
+ father:$('sFather').value,mother:$('sMother').value,
+ mobile:$('sMobile').value,blood:$('sBlood').value,photo:''};
+ let file=$('sPhoto').files[0];
+ if(file){
+  let r=new FileReader();
+  r.onload=()=>{s.photo=r.result;DB.students.push(s);save();students()};
+  r.readAsDataURL(file);
+ }else{DB.students.push(s);save();students()}
+}
+function delStudent(cls,id){
+ if(!confirm('মুছে ফেলবেন?'))return;
+ DB.students=DB.students.filter(s=>!(s.cls==cls&&String(s.id)==String(id)));
+ save();students();
+    }function idCard(type,cls,id){
+ let p=type=='s'?DB.students.find(s=>s.cls==cls&&String(s.id)==String(id))
+                :DB.teachers.find(t=>String(t.id)==String(id));
+ if(!p)return;
+ let qr=type=='s'?'S:'+cls+':'+id:'T:'+id;
+ $('sec').innerHTML=`<div class="card">
+ <div id="cardBox" style="width:340px;max-width:100%;margin:auto;border:2px solid #0891b2;border-radius:16px;overflow:hidden;background:#fff">
+  <div style="background:linear-gradient(135deg,#22d3ee,#0891b2);color:#fff;text-align:center;padding:12px">
+   <div style="font-size:19px;font-weight:bold">তানযীমুল উলূম হিফ্জ মাদ্রাসা</div>
+   <div style="font-size:12px">মালভাঙ্গা, নাগেশ্বরী, কুড়িগ্রাম</div>
+   <div style="background:#fff;color:#0891b2;display:inline-block;padding:2px 14px;border-radius:20px;margin-top:6px;font-weight:bold">${type=='s'?'শিক্ষার্থী':'শিক্ষক'}</div>
+  </div>
+  <div style="display:flex;gap:12px;padding:14px;align-items:center">
+   ${p.photo?`<img src="${p.photo}" style="width:85px;height:100px;object-fit:cover;border-radius:10px">`:'<div style="width:85px;height:100px;background:#e0f2fe;border-radius:10px;text-align:center;line-height:100px;font-size:34px">👤</div>'}
+   <div style="font-size:14px;line-height:1.7">
+    <b style="font-size:17px">${p.name}</b><br>
+    আইডি নং: ${bn(p.id)}<br>
+    ${type=='s'?`শ্রেণি: ${p.cls} • রোল: ${bn(p.roll||'')}<br>পিতা: ${p.father||''}<br>মোবাইল: ${bn(p.mobile||'')}`:`পদবি: ${p.post||''}<br>মোবাইল: ${bn(p.mobile||'')}`}
+   </div>
+  </div>
+  <div style="text-align:center;padding-bottom:12px">
+   <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(qr)}" width="110">
+   <div class="small">হাজিরার জন্য স্ক্যান করুন</div>
+  </div>
+ </div>
+ <button class="btn" style="margin-top:12px" onclick="downloadCard()">কার্ড ডাউনলোড করুন</button>
+ </div>`;
+}
+function downloadCard(){
+ html2canvas($('cardBox'),{useCORS:true}).then(c=>{
+  let a=document.createElement('a');
+  a.download='id-card.png';a.href=c.toDataURL();a.click();
+ });
+}function teachers(){
+ let h='<div class="card"><h3>শিক্ষক</h3>';
+ h+=DB.teachers.map(t=>`<div class="row"><div><b>${t.name}</b>
+ <div class="small">${t.post||''} • আইডি: ${bn(t.id)}</div></div>
+ <button class="btn2" onclick="idCard('t','',${t.id})">আইডি কার্ড</button>
+ ${ME.role=='admin'?`<button class="btnR" onclick="delTeacher(${t.id})">মুছুন</button>`:''}</div>`).join('')||'<p>কোনো শিক্ষক নেই</p>';
+ if(ME.role=='admin')h+=`<hr><h4>নতুন শিক্ষক</h4>
+ <input id="tName" placeholder="নাম">
+ <input id="tId" type="number" placeholder="আইডি নং (English)">
+ <input id="tPost" placeholder="পদবি">
+ <input id="tMobile" type="number" placeholder="মোবাইল (English)">
+ <label class="small">ছবি (না দিলেও চলবে)</label>
+ <input id="tPhoto" type="file" accept="image/*">
+ <button class="btn" onclick="addTeacher()">যোগ করুন</button>`;
+ $('sec').innerHTML=h+'</div>';
+}
+function addTeacher(){
+ let id=$('tId').value.trim();
+ if(!$('tName').value||!id)return alert('নাম আর আইডি নং দিন');
+ if(DB.teachers.some(t=>String(t.id)==id))return alert('এই আইডি নং আগেই আছে');
+ let t={name:$('tName').value,id:id,post:$('tPost').value,mobile:$('tMobile').value,photo:''};
+ let file=$('tPhoto').files[0];
+ if(file){
+  let r=new FileReader();
+  r.onload=()=>{t.photo=r.result;DB.teachers.push(t);save();teachers()};
+  r.readAsDataURL(file);
+ }else{DB.teachers.push(t);save();teachers()}
+}
+function delTeacher(id){
+ if(!confirm('মুছে ফেলবেন?'))return;
+ DB.teachers=DB.teachers.filter(t=>String(t.id)!=String(id));
+ save();teachers();
+}let scanner=null;
+function today(){return new Date().toISOString().slice(0,10)}
+function attendance(){
+ let list=DB.att.filter(a=>a.date==today());
+ $('sec').innerHTML=`<div class="card"><h3>আজকের হাজিরা (${bn(today())})</h3>
+ <div id="reader"></div>
+ <button class="btn" onclick="startScan()">📷 কার্ড স্ক্যান করুন</button>
+ <button class="btnR" style="width:100%;margin-top:8px" onclick="stopScan()">স্ক্যান বন্ধ করুন</button>
+ <hr>
+ ${list.map(a=>`<div class="row"><span>${a.name}</span><span class="small">${a.kind} • ${bn(a.time)}</span></div>`).join('')||'<p>আজ এখনো হাজিরা হয়নি</p>'}
+ </div>`;
+}
+function startScan(){
+ scanner=new Html5Qrcode('reader');
+ scanner.start({facingMode:'environment'},{fps:10,qrbox:220},
+  txt=>{markAtt(txt)},()=>{});
+}
+function stopScan(){if(scanner)scanner.stop().catch(()=>{})}
+function markAtt(txt){
+ let p=txt.split(':'),name='',kind='';
+ if(p[0]=='S'){
+  let s=DB.students.find(x=>x.cls==p[1]&&String(x.id)==p[2]);
+  if(!s)return alert('শিক্ষার্থী পাওয়া যায়নি');
+  name=s.name;kind='শিক্ষার্থী, '+s.cls;
+ }else if(p[0]=='T'){
+  let t=DB.teachers.find(x=>String(x.id)==p[1]);
+  if(!t)return alert('শিক্ষক পাওয়া যায়নি');
+  name=t.name;kind='শিক্ষক';
+ }else return;
+ if(DB.att.some(a=>a.date==today()&&a.code==txt))
+  return alert(name+' এর হাজিরা আগেই হয়েছে');
+ DB.att.push({date:today(),code:txt,name:name,kind:kind,
+  time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})});
+ save();stopScan();alert(name+' এর হাজিরা হয়েছে ✅');attendance();
+}function admissionForm(){
+ $('sec').innerHTML=`<div class="card"><h3>ভর্তির আবেদন</h3>
+ <input id="aName" placeholder="শিক্ষার্থীর নাম">
+ <select id="aCls">${clsOpts()}</select>
+ <input id="aFather" placeholder="পিতার নাম">
+ <input id="aMother" placeholder="মাতার নাম">
+ <input id="aMobile" type="number" placeholder="অভিভাবকের মোবাইল (English)">
+ <input id="aAddress" placeholder="ঠিকানা">
+ <button class="btn" onclick="submitAdmission()">আবেদন জমা দিন</button>
+ </div>`;
+ window.scrollTo(0,document.body.scrollHeight);
+}
+function submitAdmission(){
+ if(!$('aName').value||!$('aMobile').value)
+  return alert('নাম আর মোবাইল নম্বর দিন');
+ DB.admissions.push({name:$('aName').value,cls:$('aCls').value,
+  father:$('aFather').value,mother:$('aMother').value,
+  mobile:$('aMobile').value,address:$('aAddress').value,date:today()});
+ save();
+ $('sec').innerHTML='<div class="card"><h3>✅ আবেদন জমা হয়েছে</h3><p>মাদ্রাসা থেকে যোগাযোগ করা হবে, ইনশাআল্লাহ।</p></div>';
+}
+function admissionList(){
+ $('sec').innerHTML='<div class="card"><h3>ভর্তির আবেদনসমূহ</h3>'+
+ (DB.admissions.map((a,i)=>`<div class="row"><div><b>${a.name}</b>
+ <div class="small">${a.cls} শ্রেণি • পিতা: ${a.father||''}<br>মোবাইল: ${bn(a.mobile)} • ${bn(a.date)}</div></div>
+ ${ME.role=='admin'?`<button class="btnR" onclick="delAdmission(${i})">মুছুন</button>`:''}</div>`).join('')
+ ||'<p>কোনো আবেদন নেই</p>')+'</div>';
+}
+function delAdmission(i){
+ DB.admissions.splice(i,1);save();admissionList();
+}function fees(){
+ let opts=DB.students.map(s=>`<option value="${s.cls}|${s.id}">${s.name} (${s.cls}, আইডি ${bn(s.id)})</option>`).join('');
+ $('sec').innerHTML=`<div class="card"><h3>বেতন ও রশিদ</h3>
+ ${ME.role=='admin'?`<select id="feeStudent">${opts}</select>
+ <input id="feeMonth" placeholder="মাস, যেমন: জানুয়ারি">
+ <input id="feeAmount" type="number" placeholder="টাকার পরিমাণ (English)">
+ <button class="btn" onclick="addFee()">বেতন নিন ও রশিদ বানান</button><hr>`:''}
+ ${DB.fees.slice().reverse().map((f,i)=>`<div class="row"><div><b>${f.name}</b>
+ <div class="small">${f.month} • ${bn(f.amount)} টাকা • ${bn(f.date)}</div></div>
+ <button class="btn2" onclick="receipt(${DB.fees.length-1-i})">রশিদ</button></div>`).join('')||'<p>কোনো বেতন নেই</p>'}
+ </div>`;
+}
+function addFee(){
+ let [cls,id]=$('feeStudent').value.split('|');
+ let s=DB.students.find(x=>x.cls==cls&&String(x.id)==id);
+ if(!s||!$('feeAmount').value)return alert('শিক্ষার্থী আর টাকার পরিমাণ দিন');
+ DB.fees.push({name:s.name,cls:cls,id:id,month:$('feeMonth').value,
+  amount:$('feeAmount').value,date:today()});
+ save();receipt(DB.fees.length-1);
+}
+function receipt(i){
+ let f=DB.fees[i];
+ $('sec').innerHTML=`<div class="card">
+ <div id="cardBox" style="border:2px solid #14532d;border-radius:12px;padding:18px;background:#fff">
+  <div style="text-align:center"><b style="font-size:18px">তানযীমুল উলূম হিফ্জ মাদ্রাসা</b><br>
+  <span class="small">মালভাঙ্গা, নাগেশ্বরী, কুড়িগ্রাম</span><br>
+  <b>বেতন রশিদ</b></div><hr>
+  নাম: <b>${f.name}</b><br>শ্রেণি: ${f.cls} • আইডি: ${bn(f.id)}<br>
+  মাস: ${f.month}<br>পরিমাণ: <b>${bn(f.amount)} টাকা</b><br>
+  তারিখ: ${bn(f.date)}<br><br>
+  <div style="text-align:right">আদায়কারীর স্বাক্ষর: ............</div>
+ </div>
+ <button class="btn" style="margin-top:12px" onclick="downloadCard()">রশিদ ডাউনলোড করুন</button>
+ </div>`;
+}function results(){
+ let opts=DB.students.map(s=>`<option value="${s.cls}|${s.id}">${s.name} (${s.cls}, আইডি ${bn(s.id)})</option>`).join('');
+ $('sec').innerHTML=`<div class="card"><h3>রেজাল্ট ও মার্কশিট</h3>
+ ${ME.role!='guardian'?`<select id="rStudent">${opts}</select>
+ <input id="rExam" placeholder="পরীক্ষা, যেমন: প্রথম সাময়িক">
+ <input id="rSubject" placeholder="বিষয়, যেমন: কুরআন">
+ <input id="rMarks" type="number" placeholder="প্রাপ্ত নম্বর (English)">
+ <input id="rTotal" type="number" placeholder="পূর্ণমান (English)">
+ <button class="btn" onclick="addResult()">নম্বর যোগ করুন</button><hr>`:''}
+ ${DB.results.map((r,i)=>`<div class="row"><div><b>${r.name}</b>
+ <div class="small">${r.exam} • ${r.subject}: ${bn(r.marks)}/${bn(r.total)}</div></div>
+ <button class="btnP" onclick="marksheet('${r.cls}',${r.id},'${r.exam}')">মার্কশিট</button></div>`).join('')||'<p>কোনো রেজাল্ট নেই</p>'}
+ </div>`;
+}
+function addResult(){
+ let [cls,id]=$('rStudent').value.split('|');
+ let s=DB.students.find(x=>x.cls==cls&&String(x.id)==id);
+ if(!s||!$('rSubject').value||!$('rMarks').value)
+  return alert('বিষয় আর নম্বর দিন');
+ DB.results.push({name:s.name,cls:cls,id:id,exam:$('rExam').value,
+  subject:$('rSubject').value,marks:+$('rMarks').value,total:+$('rTotal').value||100});
+ save();results();
+}
+function marksheet(cls,id,exam){
+ let rows=DB.results.filter(r=>r.cls==cls&&String(r.id)==String(id)&&r.exam==exam);
+ let s=DB.students.find(x=>x.cls==cls&&String(x.id)==String(id));
+ let got=rows.reduce((a,r)=>a+r.marks,0),tot=rows.reduce((a,r)=>a+r.total,0);
+ $('sec').innerHTML=`<div class="card">
+ <div id="cardBox" style="border:2px solid #7c3aed;border-radius:12px;padding:18px;background:#fff">
+  <div style="text-align:center"><b style="font-size:18px">তানযীমুল উলূম হিফ্জ মাদ্রাসা</b><br>
+  <b>মার্কশিট • ${exam}</b></div><hr>
+  নাম: <b>${s?s.name:''}</b> • শ্রেণি: ${cls} • আইডি: ${bn(id)}<br><br>
+  <table><tr><th>বিষয়</th><th>পূর্ণমান</th><th>প্রাপ্ত নম্বর</th></tr>
+  ${rows.map(r=>`<tr><td>${r.subject}</td><td>${bn(r.total)}</td><td>${bn(r.marks)}</td></tr>`).join('')}
+  <tr><th>মোট</th><th>${bn(tot)}</th><th>${bn(got)}</th></tr></table>
+  <p>শতকরা: <b>${bn(tot?Math.round(got/tot*100):0)}%</b></p>
+ </div>
+ <button class="btn" style="margin-top:12px" onclick="downloadCard()">মার্কশিট ডাউনলোড করুন</button>
+ </div>`;
+                  }function guardianView(){
+ let s=ME.student;
+ let myFees=DB.fees.filter(f=>f.cls==s.cls&&String(f.id)==String(s.id));
+ let myRes=DB.results.filter(r=>r.cls==s.cls&&String(r.id)==String(s.id));
+ let myAtt=DB.att.filter(a=>a.code=='S:'+s.cls+':'+s.id);
+ $('sec').innerHTML=`<div class="card"><h3>${s.name}</h3>
+ <p>${s.cls} শ্রেণি • আইডি: ${bn(s.id)} • রোল: ${bn(s.roll||'')}</p>
+ <button class="btn2" onclick="idCard('s','${s.cls}',${s.id})">আইডি কার্ড দেখুন</button>
+ <hr><h4>হাজিরা: ${bn(myAtt.length)} দিন</h4>
+ ${myAtt.slice(-7).map(a=>`<div class="row"><span>${bn(a.date)}</span><span>${bn(a.time)}</span></div>`).join('')||'<p>হাজিরা নেই</p>'}
+ <hr><h4>বেতন</h4>
+ ${myFees.map(f=>`<div class="row"><span>${f.month}</span><span>${bn(f.amount)} টাকা</span></div>`).join('')||'<p>বেতনের তথ্য নেই</p>'}
+ <hr><h4>রেজাল্ট</h4>
+ ${myRes.map(r=>`<div class="row"><span>${r.exam} • ${r.subject}</span><span>${bn(r.marks)}/${bn(r.total)}</span></div>`).join('')||'<p>রেজাল্ট নেই</p>'}
+ </div>`;
+}
+</script>
+</body>
+</html>
