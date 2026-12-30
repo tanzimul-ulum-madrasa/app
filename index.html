@@ -665,7 +665,7 @@ window.smsAtt=id=>{let s=stu(id),date=$("attDate").value;
  let st=r?(r.status||"উপস্থিত"):"";
  if(!st)return alert("আগে উপস্থিত/অনুপস্থিত টিক দিন");
  if(!s.phone)return alert("অভিভাবকের মোবাইল নম্বর দেওয়া নাই");
- let msg="আসসালামু আলাইকুম। আপনার সন্তান "+s.name+" আজ মাদ্রাসায় "+st+" হয়েছে।";
+ let msg="আসসালামু আলাইকুম। আপনার সন্তান "+s.name+" ("+(s.cls||"")+", রোল "+(s.roll||"")+") আজ "+date+" তারিখে মাদ্রাসায় "+st+" ছিল। TANZIMUL ULUM HIFZ MADRASA";
  location.href="sms:"+s.phone+"?body="+encodeURIComponent(msg)};
 window.printFee=i=>{let f=S.fees[i],s=stu(f.sid);
  showReceipt("বেতন / ফি আদায়ের রশিদ",[["তারিখ",new Date(f.id).toLocaleDateString("bn-BD")],["ছাত্রের নাম",s.name||""],["শ্রেণি",s.cls||""],["রোল",s.roll||""],["মাস",f.month||""],["খাত",f.type||""],["মোট টাকা",(f.amt||0)+" টাকা"]])};
