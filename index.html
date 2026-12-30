@@ -94,6 +94,7 @@ img.face{width:55px;border-radius:8px}.banner{width:100%;display:block}
 <textarea id="importBox" rows="10" placeholder="সব ছাত্রের তথ্য এখানে পেস্ট করুন"></textarea>
 <button onclick="importStudents()">সব ছাত্র যোগ করুন</button><p id="importMsg"></p></section>
 <section id="fees" class="card hidden"><h3>বেতন / ফি আদায়</h3>
+<select id="feeClass" onchange="render()"></select>
 <select id="feeStudent"></select>
 <input id="feeMonth" placeholder="মাস, যেমন: জানুয়ারি ২০২৭">
 <input id="feeType" placeholder="খাত, যেমন: বেতন / ভর্তি ফি">
@@ -317,10 +318,16 @@ function admissionList(){
   +(list.map(function(a){return '<p><b>'+(a.name||'')+'</b> '+(a.cls||'')
    +'<br>পিতা: '+(a.father||'')+' | '+bnD(enD(a.phone))+'</p>'}).join('')||'<p>আবেদন নাই</p>')+'</div>');
  }).catch(function(){panel('<div class="card"><p>তথ্য আনা যায়নি</p></div>')})}
+var _feeCls='';
 function feePanel(){var data=window._data;
+ var classes=[];
+ (data.students||[]).forEach(function(s){if(s.cls&&classes.indexOf(s.cls)<0)classes.push(s.cls)});
+ var list=(data.students||[]).filter(function(s){return !_feeCls||s.cls==_feeCls||s.cls==_feeCls.split(' ')[0]});
  panel('<div class="card"><h3>বেতন উঠানো</h3>'
- +'<select id="fStudent">'
- +(data.students||[]).map(function(s){
+ +'<select onchange="_feeCls=this.value;feePanel()"><option value="">সব শ্রেণি</option>'
+ +classes.map(function(c){return '<option '+(c==_feeCls?'selected':'')+'>'+c+'</option>'}).join('')
+ +'</select><select id="fStudent">'
+ +list.map(function(s){
   return '<option value="'+s.id+'">'+s.name+' ('+(s.cls||'')+'-'+enD(s.roll)+')</option>'}).join('')
  +'</select><input id="fMonth" placeholder="মাস, যেমন: জানুয়ারি">'
  +'<input id="fAmt" type="number" inputmode="numeric" placeholder="টাকার পরিমাণ (English)">'
@@ -522,8 +529,9 @@ const DEF={"চতুর্থ শ্রেণি":["কোরআন","বাং
 let S={students:[],fees:[],attendance:[],results:[],teachers:[],homework:[],subjects:{}};
 let admissions=[],stream=null,seeded=false,tickCls="",editingId=null;
 const $=id=>document.getElementById(id);
-CLASSES.forEach(c=>{["aClass","cClass","sClass","fClass","hClass","subClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
+CLASSES.forEach(c=>{["aClass","cClass","sClass","fClass","feeClass","hClass","subClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
 $("fClass").innerHTML='<option value="">সব শ্রেণি</option>'+$("fClass").innerHTML;
+$("feeClass").innerHTML='<option value="">সব শ্রেণি</option>'+$("feeClass").innerHTML;
 $("attDate").value=$("hDate").value=new Date().toISOString().slice(0,10);
 window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){$("msg").textContent="লগইন হয়নি, ইমেইল ও পাসওয়ার্ড দেখুন"}};
 window.logout=async()=>{await signOut(auth);location.reload()};
@@ -632,7 +640,11 @@ window.printResult=()=>{let sid=$("rStudent").value,exam=$("rExam").value.trim()
  showMarksheet(stu(sid),rows,exam||rows[0].exam)};
 function render(){
  if(Array.isArray(S.subjects)||!S.subjects)S.subjects={};
- ["feeStudent","attStudent","rStudent"].forEach(opts);subOpts();
+ ["attStudent","rStudent"].forEach(opts);subOpts();
+ let fec=$("feeClass").value,fev=$("feeStudent").value;
+ $("feeStudent").innerHTML=S.students.filter(s=>!fec||s.cls==fec||s.cls==fec.split(" ")[0])
+  .map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("");
+ if(fev)$("feeStudent").value=fev;
  let total=S.fees.reduce((a,x)=>a+(x.amt||0),0);
  $("summary").innerHTML=`ছাত্র: ${S.students.length} জন<br>শিক্ষক: ${S.teachers.length} জন<br>মোট আদায়: ${total} টাকা<br>ভর্তি আবেদন: ${admissions.length}টি`;
  let fc=$("fClass").value;
