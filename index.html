@@ -26,6 +26,7 @@ img.face{width:55px;border-radius:8px}.banner{width:100%;display:block}
 <div class="menu">
 <button onclick="goHome()">🏠 হোম</button>
 <button onclick="notice()">📌 নোটিশ বোর্ড</button>
+<button onclick="admissionInfo()">📋 ভর্তি তথ্য ও বেতন</button>
 <button onclick="toggleBox('bani')">✍️ পরিচালকের বাণী</button>
 <button onclick="toggleBox('boisisto')">⭐ বৈশিষ্ট্য</button><br>
 <button onclick="menuGo('students')">🎓 শিক্ষার্থী</button>
@@ -385,6 +386,42 @@ function notice(){
  +'<p style="text-align:justify;line-height:1.9">এতদ্বারা সকল শিক্ষার্থী ও অভিভাবকদের জানানো যাচ্ছে যে, ২০২৬ সালের বার্ষিক পরীক্ষা শেষ হওয়ার পর ২৬/১২/২০২৬ হইতে ০১/০১/২০২৭ পর্যন্ত মাদ্রাসার শিক্ষাদান কর্মসূচি বন্ধ থাকিবে।</p>'
  +'<p style="text-align:justify;line-height:1.9">উল্লেখিত তারিখের মধ্যে পুরাতন শিক্ষার্থীদের ২০২৭ শিক্ষাবর্ষের ভর্তি সম্পন্ন করার জন্য অভিভাবকদের বিশেষভাবে অনুরোধ করা হইল।</p>'
  +'<p style="text-align:right">পরিচালক<br>তানযীমুল উলূম হিফ্জ মাদ্রাসা</p></div>')}
+function admissionInfo(){
+ var rows=[["প্লে","৩০০/-","৫০০/-"],["নার্সারী","৪০০/-","৬০০/-"],
+ ["প্রথম জামাত","৫০০/-","৭০০/-"],["দ্বিতীয় জামাত","৬০০/-","৮০০/-"],
+ ["তৃতীয় জামাত","৭০০/-","৯০০/-"],["চতুর্থ জামাত","৮০০/-","১০০০/-"],
+ ["পঞ্চম জামাত","৯০০/-","১১০০/-"],["হিফজ বিভাগ","১০০০/-","১২০০/-"]];
+ panel('<div class="card">'
+ +'<h2 style="color:#14532d;text-align:center;margin:4px 0">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
+ +'<p style="text-align:center">স্থান: মালভাঙ্গা, ভাই ভাই মোড় থেকে ১০০ গজ উত্তরে, নাগেশ্বরী, কুড়িগ্রাম।</p>'
+ +'<h3 style="text-align:center;background:#7f1d1d;color:#fff;padding:7px;border-radius:8px">ভর্তি ও মাসিক বেতন সংক্রান্ত তথ্যাবলী</h3>'
+ +'<h4>ভর্তি সংক্রান্ত তথ্যাবলী ও নিয়মাবলী</h4>'
+ +'<p style="line-height:1.9">১। শিক্ষার্থীর জন্ম নিবন্ধন ফটোকপি।<br>'
+ +'২। পাসপোর্ট সাইজের সদ্য তোলা ০২ কপি রঙিন ছবি।<br>'
+ +'৩। অভিভাবকের জাতীয় পরিচয়পত্রের ফটোকপি।<br>'
+ +'৪। ভর্তি পরীক্ষায় কমপক্ষে ৫০ নম্বর পেয়ে উত্তীর্ণ হতে হবে।<br>'
+ +'৫। বিশেষ জামাতে ও কিতাব বিভাগে ভর্তি ইচ্ছুক শিক্ষার্থীকে অবশ্যই তৃতীয় শ্রেণী উত্তীর্ণ হতে হবে।<br>'
+ +'৬। হিফজ বিভাগে ভর্তি ইচ্ছুক শিক্ষার্থীর বয়স অনূর্ধ্ব ১২ বছর হতে হবে।</p>'
+ +'<h4>ভর্তির ফি এর পরিমাণঃ</h4><table>'
+ +'<tr><td>* ভর্তি ফরম</td><td><b>১০০/-</b></td></tr>'
+ +'<tr><td>* নতুন ছাত্র ভর্তি</td><td><b>১৬০০/-</b></td></tr>'
+ +'<tr><td>* পুরাতন ছাত্র ভর্তি</td><td><b>৯০০/-</b></td></tr>'
+ +'<tr><td>* খানা বাবদ</td><td><b>২৫০০/-</b></td></tr>'
+ +'<tr><td>* মাসিক বিদ্যুৎ বিল</td><td><b>৫০/-</b></td></tr>'
+ +'<tr><td>* আবাসিক ফি</td><td><b>১০০/-</b></td></tr>'
+ +'<tr><td>* বেতন কার্ড</td><td><b>৫০/-</b></td></tr>'
+ +'<tr><td>* ডিজিটাল আইডি কার্ড</td><td><b>৩০০/-</b></td></tr></table>'
+ +'<p style="color:#7f1d1d"><b>বিঃ দ্রঃ</b> ভর্তির সময় ভর্তি ফি, চলতি মাসের বেতন, খানার বিল ও নির্ধারিত অন্যান্য ফি অগ্রিম জমা দিতে হবে। ভর্তি সম্পূর্ণ ফি অফেরত যোগ্য।</p>'
+ +'<h4>ছাত্র/ছাত্রীদের ইউনিফর্ম</h4><table>'
+ +'<tr><th>ছাত্রদের</th><th>ছাত্রীদের</th></tr>'
+ +'<tr><td>নেভি ব্লু জুব্বাহ ও পায়জামা এবং পাঁচকল্লি টুপি, বিশেষ দিনে সাদা পোশাক</td>'
+ +'<td>ছোট ছাত্রীদের নেভি ব্লু হিজাব, বড় ছাত্রীদের কালো বোরকা ও কালো হিজাব</td></tr></table>'
+ +'<h3 style="text-align:center;background:#7f1d1d;color:#fff;padding:7px;border-radius:8px">মাসিক বেতন তালিকা</h3>'
+ +'<table><tr><th>শ্রেণী</th><th>শিক্ষার্থীদের বেতন</th><th>মাদ্রাসার গাড়ীতে যাতায়াত শিক্ষার্থীদের বেতন</th></tr>'
+ +rows.map(function(r){return '<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td><td><b>'+r[2]+'</b></td></tr>'}).join('')
+ +'</table><p style="text-align:center;line-height:1.8">প্রত্যেক ইংরেজী মাসের ০৫ তারিখের মধ্যে বেতন পরিশোধ করতে হবে।<br>'
+ +'বেতন পরিশোধের সময় অবশ্যই বেতন কার্ডে লিখে নিবেন।</p>'
+ +'<p style="text-align:right;color:#7f1d1d">মাদ্রাসা কর্তৃপক্ষ</p></div>')}
 function getHisab(){try{return JSON.parse(localStorage.getItem('hisab')||'[]')}catch(x){return[]}}
 function saveHisab(d){localStorage.setItem('hisab',JSON.stringify(d))}
 function addHisabEntry(type,cat,note,amount){
