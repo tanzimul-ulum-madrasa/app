@@ -87,7 +87,8 @@ img.face{width:55px;border-radius:8px}.banner{width:100%;display:block}
 <input id="sRoll" placeholder="রোল / আইডি নং">
 <input id="sPhone" placeholder="অভিভাবকের মোবাইল">
 <input id="gName" placeholder="অভিভাবকের নাম (ঐচ্ছিক)">
-<button onclick="addStudent()">যোগ করুন</button>
+<button id="addStudentBtn" onclick="addStudent()">যোগ করুন</button>
+<button class="gray" onclick="cancelEdit()">এডিট বাতিল</button>
 <select id="fClass" onchange="render()"></select><div id="studentList"></div>
 <hr><h3>ছাত্র আমদানি করুন</h3>
 <textarea id="importBox" rows="10" placeholder="সব ছাত্রের তথ্য এখানে পেস্ট করুন"></textarea>
@@ -519,7 +520,7 @@ const DEF={"চতুর্থ শ্রেণি":["কোরআন","বাং
 "পঞ্চম শ্রেণি":["কোরআন","বাংলা","গণিত","ইংরেজি","সমাজ ও বিজ্ঞান","ভূগোল","সাধারণ জ্ঞান","এসো আরবি শিখি (১) খন্ড"],
 "হিফ্জ বিভাগ":["কোরআন হিফজ","কোরআন মশক","দোয়া ও মাসায়িল","তাজবিদ ও ছিফাত"]};
 let S={students:[],fees:[],attendance:[],results:[],teachers:[],homework:[],subjects:{}};
-let admissions=[],stream=null,seeded=false,tickCls="";
+let admissions=[],stream=null,seeded=false,tickCls="",editingId=null;
 const $=id=>document.getElementById(id);
 CLASSES.forEach(c=>{["aClass","cClass","sClass","fClass","hClass","subClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
 $("attDate").value=$("hDate").value=new Date().toISOString().slice(0,10);
@@ -557,8 +558,20 @@ window.menuGo=id=>{
  if(id=='admissions'){$("aName").scrollIntoView({behavior:'smooth'});$("aName").focus();return}
  alert('আগে লগইন করুন');$("loginBox").scrollIntoView({behavior:'smooth'})};
 window.addStudent=()=>{if(!$("sName").value.trim())return alert("নাম লিখুন");
- S.students.push({id:Date.now(),name:$("sName").value.trim(),cls:$("sClass").value,roll:$("sRoll").value.trim(),phone:$("sPhone").value.trim(),guardian:$("gName").value.trim()});
- $("sName").value=$("sRoll").value=$("sPhone").value=$("gName").value="";save()};
+ let info={name:$("sName").value.trim(),cls:$("sClass").value,roll:$("sRoll").value.trim(),phone:$("sPhone").value.trim(),guardian:$("gName").value.trim()};
+ if(editingId){let s=stu(editingId);Object.assign(s,info);alert("তথ্য বদলানো হইছে ✅")}
+ else S.students.push({id:Date.now(),...info});
+ cancelEdit();save()};
+window.editStudent=id=>{let s=stu(id);editingId=id;
+ if(![...$("sClass").options].some(o=>o.value==s.cls))$("sClass").innerHTML+=`<option>${s.cls}</option>`;
+ $("sName").value=s.name||"";$("sClass").value=s.cls||"";
+ $("sRoll").value=s.roll||"";$("sPhone").value=s.phone||"";
+ $("gName").value=s.guardian||"";
+ $("addStudentBtn").textContent="💾 বদলানো তথ্য সেভ করুন";
+ $("sName").scrollIntoView({behavior:"smooth"});$("sName").focus()};
+window.cancelEdit=()=>{editingId=null;
+ $("sName").value=$("sRoll").value=$("sPhone").value=$("gName").value="";
+ $("addStudentBtn").textContent="যোগ করুন"};
 window.delStudent=id=>{if(confirm("মুছবেন?")){S.students=S.students.filter(x=>x.id!=id);save()}};
 window.addFee=()=>{let amt=+$("feeAmt").value;if(!amt)return alert("টাকার পরিমাণ লিখুন");
  let s=stu($("feeStudent").value);
@@ -624,6 +637,7 @@ function render(){
  $("studentList").innerHTML="<table>"+S.students.filter(s=>s.cls==$("fClass").value)
   .map(s=>`<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.phone}</td>
   <td><button style="background:#7c3aed" onclick="openIdCard('${esc(s.name)}','${esc(s.cls)}','${esc(s.roll)}','${esc(s.phone)}','${esc(s.guardian||'')}')">🪪</button>
+  <button class="blue" onclick="editStudent(${s.id})">✏️ এডিট</button>
   <button class="red" onclick="delStudent(${s.id})">মুছুন</button></td></tr>`).join("")+"</table>";
  $("feeList").innerHTML=S.fees.map((f,i)=>`<p>${stu(f.sid).name||''} | ${f.month} | ${f.type} | <b>${f.amt} টাকা</b>
   <button class="blue" onclick="printFee(${i})">🧾 রশিদ</button>
