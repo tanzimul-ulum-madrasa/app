@@ -113,6 +113,7 @@ img.face{width:55px;border-radius:8px}.banner{width:100%;display:block}
 <hr><button onclick="scanPanel()">📷 কার্ড স্ক্যান কইরা হাজিরা</button>
 <div id="attList"></div></section>
 <section id="results" class="card hidden"><h3>পরীক্ষার রেজাল্ট</h3>
+<select id="rClass" onchange="render()"></select>
 <select id="rStudent" onchange="render()"></select><select id="rSubject"></select>
 <input id="rExam" placeholder="পরীক্ষা, যেমন: প্রথম সাময়িক">
 <input id="rMark" type="number" placeholder="প্রাপ্ত নম্বর">
@@ -566,9 +567,10 @@ const DEF={"চতুর্থ শ্রেণি":["কোরআন","বাং
 let S={students:[],fees:[],attendance:[],results:[],teachers:[],homework:[],subjects:{}};
 let admissions=[],stream=null,seeded=false,tickCls="",editingId=null;
 const $=id=>document.getElementById(id);
-CLASSES.forEach(c=>{["aClass","cClass","sClass","fClass","feeClass","hClass","subClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
+CLASSES.forEach(c=>{["aClass","cClass","sClass","fClass","feeClass","rClass","hClass","subClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
 $("fClass").innerHTML='<option value="">সব শ্রেণি</option>'+$("fClass").innerHTML;
 $("feeClass").innerHTML='<option value="">সব শ্রেণি</option>'+$("feeClass").innerHTML;
+$("rClass").innerHTML='<option value="">সব শ্রেণি</option>'+$("rClass").innerHTML;
 $("attDate").value=$("hDate").value=new Date().toISOString().slice(0,10);
 window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){$("msg").textContent="লগইন হয়নি, ইমেইল ও পাসওয়ার্ড দেখুন"}};
 window.logout=async()=>{await signOut(auth);location.reload()};
@@ -677,7 +679,12 @@ window.printResult=()=>{let sid=$("rStudent").value,exam=$("rExam").value.trim()
  showMarksheet(stu(sid),rows,exam||rows[0].exam)};
 function render(){
  if(Array.isArray(S.subjects)||!S.subjects)S.subjects={};
- ["attStudent","rStudent"].forEach(opts);subOpts();
+ opts("attStudent");
+ let rc=$("rClass").value,rv=$("rStudent").value;
+ $("rStudent").innerHTML=S.students.filter(s=>!rc||s.cls==rc||s.cls==rc.split(" ")[0])
+  .map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("");
+ if(rv)$("rStudent").value=rv;
+ subOpts();
  let fec=$("feeClass").value,fev=$("feeStudent").value;
  $("feeStudent").innerHTML=S.students.filter(s=>!fec||s.cls==fec||s.cls==fec.split(" ")[0])
   .map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("");
