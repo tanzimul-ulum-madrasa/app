@@ -523,6 +523,7 @@ let S={students:[],fees:[],attendance:[],results:[],teachers:[],homework:[],subj
 let admissions=[],stream=null,seeded=false,tickCls="",editingId=null;
 const $=id=>document.getElementById(id);
 CLASSES.forEach(c=>{["aClass","cClass","sClass","fClass","hClass","subClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
+$("fClass").innerHTML='<option value="">সব শ্রেণি</option>'+$("fClass").innerHTML;
 $("attDate").value=$("hDate").value=new Date().toISOString().slice(0,10);
 window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){$("msg").textContent="লগইন হয়নি, ইমেইল ও পাসওয়ার্ড দেখুন"}};
 window.logout=async()=>{await signOut(auth);location.reload()};
@@ -634,8 +635,9 @@ function render(){
  ["feeStudent","attStudent","rStudent"].forEach(opts);subOpts();
  let total=S.fees.reduce((a,x)=>a+(x.amt||0),0);
  $("summary").innerHTML=`ছাত্র: ${S.students.length} জন<br>শিক্ষক: ${S.teachers.length} জন<br>মোট আদায়: ${total} টাকা<br>ভর্তি আবেদন: ${admissions.length}টি`;
- $("studentList").innerHTML="<table>"+S.students.filter(s=>s.cls==$("fClass").value)
-  .map(s=>`<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.phone}</td>
+ let fc=$("fClass").value;
+ $("studentList").innerHTML="<table>"+S.students.filter(s=>!fc||s.cls==fc||s.cls==fc.split(" ")[0])
+  .map(s=>`<tr><td>${s.roll}</td><td>${s.name}<br><small>${s.cls||""}</small></td><td>${s.phone}</td>
   <td><button style="background:#7c3aed" onclick="openIdCard('${esc(s.name)}','${esc(s.cls)}','${esc(s.roll)}','${esc(s.phone)}','${esc(s.guardian||'')}')">🪪</button>
   <button class="blue" onclick="editStudent(${s.id})">✏️ এডিট</button>
   <button class="red" onclick="delStudent(${s.id})">মুছুন</button></td></tr>`).join("")+"</table>";
