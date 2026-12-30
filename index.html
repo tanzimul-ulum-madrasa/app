@@ -156,6 +156,9 @@ function fv(v){
  return {stringValue:String(v==null?'':v)}}
 function loadData(){return fetch(FS).then(function(r){return r.json()}).then(function(d){
  var o={};for(var k in d.fields)o[k]=pv(d.fields[k]);return o})}
+function patchField(name,val){var o={};o[name]=fv(val);
+ return fetch(FS+'&updateMask.fieldPaths='+name,{method:'PATCH',
+  headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:o})})}
 function bnD(s){return String(s==null?'':s).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})}
 function enD(s){return String(s==null?'':s).replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)})}
 function panel(html){var p=document.getElementById('panel');
@@ -198,32 +201,101 @@ function codeLogin(){
 function teacherGo(id){
  if(id=='students'||id=='results')return studentList();
  if(id=='teachers')return teacherList();
- if(id=='att')return scanPanel();
+ if(id=='att')return teacherAtt();
  if(id=='fees')return feePanel();
  if(id=='admissions')return admissionList();
- if(id=='homework')return homeworkList();
+ if(id=='homework')return teacherHomework();
  locked()}
 function guardianGo(id){
- if(['students','att','fees','results'].indexOf(id)>-1)return guardianInfo();
+ if(['students','att','fees','results','homework'].indexOf(id)>-1)return guardianInfo();
  locked()}
+function sameClass(a,b){a=String(a||'').trim();b=String(b||'').trim();
+ return a==b||a.indexOf(b.split(' ')[0])>-1||b.indexOf(a.split(' ')[0])>-1}
 function guardianInfo(){
  var data=window._data,s=window._student;
  var fees=(data.fees||[]).filter(function(f){return f.sid==s.id});
  var res=(data.results||[]).filter(function(r){return r.sid==s.id});
  var att=(data.attendance||[]).filter(function(a){return a.sid==s.id});
- var hw=(data.homework||[]).filter(function(h){return h.cls==s.cls});
+ var hw=(data.homework||[]).filter(function(h){return sameClass(h.cls,s.cls)});
  panel('<div class="card"><h3>'+s.name+'</h3>'
  +'<p>'+(s.cls||'')+' • আইডি নং: '+bnD(enD(s.roll))+'</p>'
  +'<button onclick="openIdCard(\''+s.name+'\',\''+(s.cls||'')+'\',\''+enD(s.roll)+'\',\''+enD(s.phone)+'\',\''+(s.guardian||'')+'\')">🪪 আইডি কার্ড</button>'
+ +'<hr><h4>📚 হোমওয়ার্ক</h4>'
+ +(hw.slice(0,10).map(function(h){return '<p>'+bnD(h.date)+' • '+(h.subject||'')+'<br>'+h.text+'</p>'}).join('')||'<p>তথ্য নেই</p>')
  +'<hr><h4>হাজিরা: '+bnD(att.length)+' দিন</h4>'
- +att.slice(0,7).map(function(a){return '<p>'+bnD(a.date)+' — '+(a.status||'উপস্থিত')+'</p>'}).join('')
+ +att.slice(0,7).map(function(a){return '<p>'+bnD(a.date)+' - '+(a.status||'উপস্থিত')+'</p>'}).join('')
  +'<hr><h4>বেতন</h4>'
- +(fees.map(function(f){return '<p>'+(f.month||'')+' '+(f.type||'')+' — <b>'+bnD(f.amt)+' টাকা</b></p>'}).join('')||'<p>তথ্য নেই</p>')
+ +(fees.map(function(f){return '<p>'+(f.month||'')+' '+(f.type||'')+' - <b>'+bnD(f.amt)+' টাকা</b></p>'}).join('')||'<p>তথ্য নেই</p>')
  +'<hr><h4>রেজাল্ট</h4>'
  +(res.map(function(r){return '<p>'+(r.exam||'')+' • '+(r.subject||'')+': <b>'+bnD(r.mark)+'/'+bnD(r.total)+'</b></p>'}).join('')||'<p>তথ্য নেই</p>')
- +'<hr><h4>হোমওয়ার্ক</h4>'
- +(hw.slice(0,5).map(function(h){return '<p>'+bnD(h.date)+' • '+(h.subject||'')+'<br>'+h.text+'</p>'}).join('')||'<p>তথ্য নেই</p>')
  +'</div>')}
+var _tAttDate='',_tAttCls='';
+function teacherAtt(){
+ var data=window._data;
+ if(!_tAttDate)_tAttDate=new Date().toISOString().slice(0,10);
+ var classes=[];
+ (data.students||[]).forEach(function(s){if(s.cls&&classes.indexOf(s.cls)<0)classes.push(s.cls)});
+ var list=(data.students||[]).filter(function(s){return !_tAttCls||s.cls==_tAttCls});
+ panel('<div class="card"><h3>✅ হাজিরা</h3>'
+ +'<button onclick="scanPanel()">📷 কার্ড স্ক্যান কইরা হাজিরা</button><hr>'
+ +'<h4>✔ টিক চিহ্ন দিয়া হাজিরা</h4>'
+ +'<input type="date" value="'+_tAttDate+'" onchange="_tAttDate=this.value;teacherAtt()">'
+ +'<select onchange="_tAttCls=this.value;teacherAtt()"><option value="">সব শ্রেণি / জামাত</option>'
+ +classes.map(function(c){return '<option '+(c==_tAttCls?'selected':'')+'>'+c+'</option>'}).join('')
+ +'</select><p>মোট ছাত্র: '+bnD(list.length)+' জন</p><p id="tAttMsg"></p>'
+ +list.map(function(s){
+   var r=(data.attendance||[]).find(function(a){return a.sid==s.id&&a.date==_tAttDate});
+   return '<p><b>'+s.name+'</b> রোল '+bnD(enD(s.roll))+' '+(s.cls||'')
+   +(r?' - <b>'+(r.status||'উপস্থিত')+'</b>':'')+'<br>'
+   +'<button onclick="markTickTeacher(\''+s.id+'\',\'উপস্থিত\')">✔ উপস্থিত</button>'
+   +'<button class="red" onclick="markTickTeacher(\''+s.id+'\',\'অনুপস্থিত\')">✘ অনুপস্থিত</button></p>'}).join('')
+ +'</div>')}
+function markTickTeacher(sid,status){
+ var msg=document.getElementById('tAttMsg');msg.textContent='অপেক্ষা করুন...';
+ loadData().then(function(data){
+  var att=(data.attendance||[]).filter(function(a){return !(a.sid==sid&&a.date==_tAttDate)});
+  att.unshift({id:Date.now(),sid:isNaN(+sid)?sid:+sid,date:_tAttDate,status:status,photo:''});
+  patchField('attendance',att).then(function(r){
+   if(r.ok){data.attendance=att;window._data=data;teacherAtt()}
+   else msg.textContent='হাজিরা জমা হয়নি, আবার চেষ্টা করুন'});
+ })}
+function teacherHomework(){
+ var data=window._data;
+ var classes=["প্লে","নার্সারি","কেজি","প্রথম শ্রেণি","দ্বিতীয় শ্রেণি","তৃতীয় শ্রেণি","চতুর্থ শ্রেণি","পঞ্চম শ্রেণি","নাজেরা বিভাগ","হিফ্জ বিভাগ","ইয়াজদহম","দহম","মিজান","নাহবেমীর","হেদায়াতুন নাহু","কাফিয়া","মিজান জামাত","কিতাব বিভাগ"];
+ (data.students||[]).forEach(function(s){if(s.cls&&classes.indexOf(s.cls)<0)classes.push(s.cls)});
+ panel('<div class="card"><h3>📚 হোমওয়ার্ক দিন</h3>'
+ +'<select id="thClass" onchange="thSubjects()">'
+ +classes.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select>'
+ +'<select id="thSubject"></select>'
+ +'<input id="thDate" type="date" value="'+new Date().toISOString().slice(0,10)+'">'
+ +'<textarea id="thText" placeholder="হোমওয়ার্ক লিখুন"></textarea>'
+ +'<button onclick="saveTeacherHomework()">পাঠান</button><p id="thMsg"></p><hr>'
+ +'<h4>আগের হোমওয়ার্ক</h4>'
+ +((data.homework||[]).slice(0,10).map(function(h){
+  return '<p>'+bnD(h.date)+' | '+h.cls+' | '+h.subject+'<br>'+h.text+'</p>'}).join('')||'<p>নাই</p>')
+ +'</div>');thSubjects()}
+function thSubjects(){
+ var data=window._data,cls=document.getElementById('thClass').value;
+ var subs=(data.subjects&&!Array.isArray(data.subjects)&&data.subjects[cls])||[];
+ document.getElementById('thSubject').innerHTML=
+  subs.length?subs.map(function(x){return '<option>'+x+'</option>'}).join('')
+  :'<option>সাধারণ</option>'}
+function saveTeacherHomework(){
+ var cls=document.getElementById('thClass').value;
+ var sub=document.getElementById('thSubject').value;
+ var date=document.getElementById('thDate').value;
+ var text=document.getElementById('thText').value.trim();
+ var msg=document.getElementById('thMsg');
+ if(!text){msg.textContent='হোমওয়ার্কটা লিখুন';return}
+ msg.textContent='অপেক্ষা করুন...';
+ loadData().then(function(data){
+  var hw=data.homework||[];
+  hw.unshift({id:Date.now(),cls:cls,subject:sub,date:date,text:text});
+  patchField('homework',hw).then(function(r){
+   if(r.ok){data.homework=hw;window._data=data;teacherHomework();
+    document.getElementById('thMsg').textContent='হোমওয়ার্ক পাঠানো হইছে ✅'}
+   else msg.textContent='পাঠানো হয়নি, আবার চেষ্টা করুন'});
+ })}
 function studentList(){var data=window._data;
  panel('<div class="card"><h3>শিক্ষার্থী: '+bnD((data.students||[]).length)+' জন</h3>'
  +(data.students||[]).map(function(s){
@@ -233,10 +305,7 @@ function teacherList(){var data=window._data;
  +(data.teachers||[]).map(function(t){
   return '<p><b>'+t.name+'</b> | '+(t.sub||'')+' | '+bnD(enD(t.phone))
   +' <button class="blue" onclick="teacherCardObj(\''+t.name+'\',\''+(t.sub||'')+'\',\''+enD(t.phone)+'\')">🪪 আইডি কার্ড</button></p>'}).join('')+'</div>')}
-function homeworkList(){var data=window._data;
- panel('<div class="card"><h3>হোমওয়ার্ক</h3>'
- +((data.homework||[]).map(function(h){
-  return '<p>'+bnD(h.date)+' | '+h.cls+' | '+h.subject+'<br>'+h.text+'</p>'}).join('')||'<p>নাই</p>')+'</div>')}
+function homeworkList(){teacherHomework()}
 function admissionList(){
  panel('<div class="card"><h3>ভর্তির আবেদন</h3><p>অপেক্ষা করুন...</p></div>');
  var url='https://firestore.googleapis.com/v1/projects/tanzimul-ulum-madrasa/databases/(default)/documents/admissions?key=AIzaSyAamAkrbO8o6j-RHvKAznKBOEf9H6elqgs';
@@ -264,11 +333,8 @@ function saveFee(){
  msg.textContent='অপেক্ষা করুন...';
  loadData().then(function(data){
   var fees=data.fees||[];
-  fees.unshift({id:Date.now(),sid:sid,month:month,type:'বেতন',amt:amt});
-  fetch(FS+'&updateMask.fieldPaths=fees',{method:'PATCH',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({fields:{fees:fv(fees)}})
-  }).then(function(r){msg.textContent=r.ok?'বেতন জমা হইছে ✅':'জমা হয়নি, আবার চেষ্টা করুন'});
+  fees.unshift({id:Date.now(),sid:isNaN(+sid)?sid:+sid,month:month,type:'বেতন',amt:amt});
+  patchField('fees',fees).then(function(r){msg.textContent=r.ok?'বেতন জমা হইছে ✅':'জমা হয়নি, আবার চেষ্টা করুন'});
  })}
 var _scanner=null;
 function scanPanel(){
@@ -301,10 +367,7 @@ function markScan(txt){stopScan();
   if(att.some(function(a){return a.sid==sid&&a.date==date})){
    msg.textContent=name+' এর হাজিরা আগেই হয়েছে';return}
   att.unshift({id:Date.now(),sid:sid,date:date,status:'উপস্থিত',photo:''});
-  fetch(FS+'&updateMask.fieldPaths=attendance',{method:'PATCH',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({fields:{attendance:fv(att)}})
-  }).then(function(r){msg.textContent=r.ok?name+' এর হাজিরা হয়েছে ✅':'হাজিরা জমা হয়নি'});
+  patchField('attendance',att).then(function(r){msg.textContent=r.ok?name+' এর হাজিরা হয়েছে ✅':'হাজিরা জমা হয়নি'});
  })}
 function notice(){
  panel('<div class="card" style="text-align:center">'
@@ -571,7 +634,7 @@ function render(){
  $("tickList").innerHTML="<h3>✔ টিক চিহ্ন হাজিরা</h3><select onchange='setTickCls(this.value)'><option value=''>সব জামাত</option>"
   +cs.map(x=>`<option ${x==tickCls?"selected":""}>${x}</option>`).join("")+"</select><p>মোট ছাত্র: "+list.length+"</p>"
   +list.map(s=>{let r=S.attendance.find(x=>x.sid==s.id&&x.date==date);
-   return `<p><b>${s.name}</b> রোল ${s.roll||""} ${s.cls||""} ${r?("— "+(r.status||"উপস্থিত")):""}<br>
+   return `<p><b>${s.name}</b> রোল ${s.roll||""} ${s.cls||""} ${r?("- "+(r.status||"উপস্থিত")):""}<br>
    <button onclick="markTick('${s.id}','উপস্থিত')">✔ উপস্থিত</button>
    <button class="red" onclick="markTick('${s.id}','অনুপস্থিত')">✘ অনুপস্থিত</button>
    <button class="blue" onclick="smsAtt('${s.id}')">✉️ SMS</button></p>`}).join("");
