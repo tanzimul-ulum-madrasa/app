@@ -410,7 +410,7 @@ function admissionInfo(){
  +'<tr><td>* খানা বাবদ</td><td><b>২৫০০/-</b></td></tr>'
  +'<tr><td>* মাসিক বিদ্যুৎ বিল</td><td><b>৫০/-</b></td></tr>'
  +'<tr><td>* আবাসিক ফি</td><td><b>১০০/-</b></td></tr>'
- +'<tr><td>* বেতন কার্ড</td><td><b>৫০/-</b></td></tr>'
+ +'<tr><td>* বেতন কার্ড</td><td><b>৫০/-</b></td></td></tr>'
  +'<tr><td>* ডিজিটাল আইডি কার্ড</td><td><b>৩০০/-</b></td></tr></table>'
  +'<p style="color:#7f1d1d"><b>বিঃ দ্রঃ</b> ভর্তির সময় ভর্তি ফি, চলতি মাসের বেতন, খানার বিল ও নির্ধারিত অন্যান্য ফি অগ্রিম জমা দিতে হবে। ভর্তি সম্পূর্ণ ফি অফেরত যোগ্য।</p>'
  +'<h4>ছাত্র/ছাত্রীদের ইউনিফর্ম</h4><table>'
@@ -542,9 +542,10 @@ function showMarksheet(s,rows,exam){
  var tot=rows.reduce(function(a,r){return a+(+r.total||0)},0);
  var pc=tot?Math.round(got/tot*100):0;
  var grade=pc>=80?'মুমতায':pc>=65?'জায়্যিদ জিদ্দান':pc>=50?'জায়্যিদ':pc>=35?'মাকবুল':'রাসিব';
+ var title=exam.indexOf('পরীক্ষা')>-1?exam+'র মার্কশিট':exam+' পরীক্ষার মার্কশিট';
  panel('<div class="card"><div id="mBox" style="border:3px double #14532d;padding:22px;background:#fff;text-align:center">'
  +'<h2 style="color:#14532d;margin:0">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
- +'<h3>'+exam+' পরীক্ষার মার্কশিট</h3>'
+ +'<h3>'+title+'</h3>'
  +'<p>নাম: <b>'+(s.name||'')+'</b> • '+(s.cls||'')+' • আইডি: '+bnD(enD(s.roll))+'</p>'
  +'<table><tr><th>বিষয়</th><th>প্রাপ্ত</th><th>পূর্ণমান</th></tr>'
  +rows.map(function(r){return '<tr><td>'+r.subject+'</td><td>'+bnD(r.mark)+'</td><td>'+bnD(r.total)+'</td></tr>'}).join('')
@@ -712,8 +713,12 @@ function render(){
    <button class="blue" onclick="smsAtt('${s.id}')">✉️ SMS</button></p>`}).join("");
  $("attList").innerHTML=S.attendance.filter(a=>a.date==date&&a.photo)
   .map(a=>`<p><img class="face" src="${a.photo}"> ${stu(a.sid).name||''}</p>`).join("");
- $("resultList").innerHTML=S.results.map((r,i)=>`<p>${stu(r.sid).name||''} | ${r.exam} | ${r.subject} | <b>${r.mark}/${r.total}</b>
-  <button class="red" onclick="delResult(${i})">মুছুন</button></p>`).join("");
+ let classIds=S.students.filter(s=>!rc||s.cls==rc||s.cls==rc.split(" ")[0]).map(s=>String(s.id));
+ $("resultList").innerHTML=S.results.map((r,i)=>({r,i}))
+  .filter(x=>classIds.includes(String(x.r.sid)))
+  .map(x=>`<p>${stu(x.r.sid).name||''} | ${x.r.exam} | ${x.r.subject} | <b>${x.r.mark}/${x.r.total}</b>
+  <button class="red" onclick="delResult(${x.i})">মুছুন</button></p>`).join("")
+  ||"<p>এই শ্রেণির রেজাল্ট এখনো জমা হয় নাই</p>";
  $("teacherList").innerHTML=S.teachers.map((t,i)=>`<p><b>${t.name}</b> | ${t.sub} | ${t.phone}
   <button class="blue" onclick="teacherCardObj('${esc(t.name)}','${esc(t.sub)}','${esc(t.phone)}')">🪪 আইডি কার্ড</button>
   <button class="red" onclick="delTeacher(${i})">মুছুন</button></p>`).join("");
