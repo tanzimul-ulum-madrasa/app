@@ -549,11 +549,13 @@ function showReceipt(title,rows){
  +'</table><p style="display:flex;justify-content:space-between;margin-top:50px">'
  +'<span>আদায়কারীর স্বাক্ষর</span><span>মুহতামিমের স্বাক্ষর</span></p></div>'
  +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'rBox\',\'receipt.png\')">⬇️ রশিদ ডাউনলোড</button></div>')}
-function showMarksheet(s,rows,exam){
+function showMarksheet(s,rows,exam,rank){
  var got=rows.reduce(function(a,r){return a+(+r.mark||0)},0);
  var tot=rows.reduce(function(a,r){return a+(+r.total||0)},0);
  var pc=tot?Math.round(got/tot*100):0;
+ var avg=rows.length?Math.round(got/rows.length):0;
  var grade=pc>=80?'মুমতায':pc>=65?'জায়্যিদ জিদ্দান':pc>=50?'জায়্যিদ':pc>=35?'মাকবুল':'রাসিব';
+ var gl=pc>=80?'A+':pc>=70?'A':pc>=60?'A-':pc>=50?'B':pc>=40?'C':pc>=33?'D':'F';
  var title=exam.indexOf('পরীক্ষা')>-1?exam+'র মার্কশিট':exam+' পরীক্ষার মার্কশিট';
  panel('<div class="card"><div id="mBox" style="border:3px double #14532d;padding:22px;background:#fff;text-align:center">'
  +'<h2 style="color:#14532d;margin:0">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
@@ -563,6 +565,7 @@ function showMarksheet(s,rows,exam){
  +rows.map(function(r){return '<tr><td>'+r.subject+'</td><td>'+bnD(r.mark)+'</td><td>'+bnD(r.total)+'</td></tr>'}).join('')
  +'<tr><th>মোট</th><th>'+bnD(got)+'</th><th>'+bnD(tot)+'</th></tr></table>'
  +'<h3>শতকরা: '+bnD(pc)+'% | বিভাগ: '+grade+'</h3>'
+ +'<h3>গড়: '+bnD(avg)+' | গ্রেড: '+gl+' | মেধাস্থান: '+bnD(rank||'-')+'</h3>'
  +'<p style="display:flex;justify-content:space-between;margin-top:44px">'
  +'<span>শ্রেণি শিক্ষক</span><span>মুহতামিম</span></p></div>'
  +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'mBox\',\'marksheet.png\')">⬇️ মার্কশিট ডাউনলোড</button></div>')}
@@ -713,7 +716,13 @@ window.printAdm=id=>{let a=admissions.find(x=>x.id==id);if(!a)return;
 window.printResult=()=>{let sid=$("rStudent").value,exam=$("rExam").value.trim();
  let rows=S.results.filter(r=>r.sid==sid&&(!exam||r.exam==exam));
  if(!rows.length)return alert("এই ছাত্রের রেজাল্ট পাওয়া যায়নি");
- showMarksheet(stu(sid),rows,exam||rows[0].exam)};
+ let ex=exam||rows[0].exam,s=stu(sid);
+ let mates=S.students.filter(x=>x.cls==s.cls);
+ let totals=mates.map(x=>({id:String(x.id),
+  got:S.results.filter(r=>String(r.sid)==String(x.id)&&r.exam==ex)
+   .reduce((a,r)=>a+(+r.mark||0),0)})).sort((a,b)=>b.got-a.got);
+ let rank=totals.findIndex(x=>x.id==String(sid))+1;
+ showMarksheet(s,rows,ex,rank)};
 window.printClassSheet=()=>{let rc=$("rClass").value,exam=$("rExam").value.trim();
  if(!rc)return alert("আগে উপরে শ্রেণিটা বাছুন");
  let studs=S.students.filter(s=>s.cls==rc||s.cls==rc.split(" ")[0]);
