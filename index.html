@@ -120,6 +120,7 @@ img.face{width:55px;border-radius:8px}.banner{width:100%;display:block}
 <input id="rTotal" type="number" placeholder="পূর্ণমান">
 <button onclick="addResult()">জমা করুন</button>
 <button class="blue" onclick="printResult()">🧾 মার্কশিট</button>
+<button class="blue" onclick="printClassSheet()">📋 শ্রেণির রেজাল্ট শিট</button>
 <div id="resultList"></div></section>
 <section id="teachers" class="card hidden"><h3>শিক্ষক যোগ করুন</h3>
 <input id="tName" placeholder="নাম">
@@ -554,6 +555,22 @@ function showMarksheet(s,rows,exam){
  +'<p style="display:flex;justify-content:space-between;margin-top:44px">'
  +'<span>শ্রেণি শিক্ষক</span><span>মুহতামিম</span></p></div>'
  +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'mBox\',\'marksheet.png\')">⬇️ মার্কশিট ডাউনলোড</button></div>')}
+function showClassSheet(cls,exam,subjects,rows){
+ panel('<div class="card"><div id="cBox" style="border:3px double #14532d;padding:16px;background:#fff">'
+ +'<h2 style="color:#14532d;text-align:center;margin:0;font-size:20px">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
+ +'<h3 style="text-align:center;margin:6px 0">'+cls+' • '+exam+' • রেজাল্ট শিট</h3>'
+ +'<div style="overflow-x:auto"><table style="font-size:13px;white-space:nowrap">'
+ +'<tr><th>আইডি</th><th>নাম</th>'
+ +subjects.map(function(x){return '<th>'+x+'</th>'}).join('')
+ +'<th>মোট</th><th>শতকরা</th></tr>'
+ +rows.map(function(r){
+   return '<tr><td>'+bnD(enD(r.roll))+'</td><td><b>'+r.name+'</b></td>'
+   +r.marks.map(function(m){return '<td>'+(m===''?'':bnD(m))+'</td>'}).join('')
+   +'<td><b>'+bnD(r.got)+'/'+bnD(r.tot)+'</b></td><td>'+bnD(r.pc)+'%</td></tr>'}).join('')
+ +'</table></div>'
+ +'<p style="display:flex;justify-content:space-between;margin-top:40px">'
+ +'<span>শ্রেণি শিক্ষক</span><span>মুহতামিম</span></p></div>'
+ +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'cBox\',\'result-sheet.png\')">⬇️ রেজাল্ট শিট ডাউনলোড</button></div>')}
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -678,6 +695,19 @@ window.printResult=()=>{let sid=$("rStudent").value,exam=$("rExam").value.trim()
  let rows=S.results.filter(r=>r.sid==sid&&(!exam||r.exam==exam));
  if(!rows.length)return alert("এই ছাত্রের রেজাল্ট পাওয়া যায়নি");
  showMarksheet(stu(sid),rows,exam||rows[0].exam)};
+window.printClassSheet=()=>{let rc=$("rClass").value,exam=$("rExam").value.trim();
+ if(!rc)return alert("আগে উপরে শ্রেণিটা বাছুন");
+ let studs=S.students.filter(s=>s.cls==rc||s.cls==rc.split(" ")[0]);
+ let ids=studs.map(s=>String(s.id));
+ let res=S.results.filter(r=>ids.includes(String(r.sid))&&(!exam||r.exam==exam));
+ if(!res.length)return alert("এই শ্রেণির রেজাল্ট পাওয়া যায়নি, পরীক্ষার নামটা ঠিক লিখছেন কিনা দেখুন");
+ let subjects=[...new Set(res.map(r=>r.subject))];
+ let rows=studs.map(s=>{let mine=res.filter(r=>String(r.sid)==String(s.id));
+  let got=mine.reduce((a,r)=>a+(+r.mark||0),0);
+  let tot=mine.reduce((a,r)=>a+(+r.total||0),0);
+  return{name:s.name,roll:s.roll,got:got,tot:tot,pc:tot?Math.round(got/tot*100):0,
+   marks:subjects.map(sub=>{let f=mine.find(r=>r.subject==sub);return f?f.mark:''})}});
+ showClassSheet(rc,exam||res[0].exam,subjects,rows)};
 function render(){
  if(Array.isArray(S.subjects)||!S.subjects)S.subjects={};
  opts("attStudent");
@@ -713,12 +743,12 @@ function render(){
    <button class="blue" onclick="smsAtt('${s.id}')">✉️ SMS</button></p>`}).join("");
  $("attList").innerHTML=S.attendance.filter(a=>a.date==date&&a.photo)
   .map(a=>`<p><img class="face" src="${a.photo}"> ${stu(a.sid).name||''}</p>`).join("");
- let classIds=S.students.filter(s=>!rc||s.cls==rc||s.cls==rc.split(" ")[0]).map(s=>String(s.id));
+ let selSid=$("rStudent").value;
  $("resultList").innerHTML=S.results.map((r,i)=>({r,i}))
-  .filter(x=>classIds.includes(String(x.r.sid)))
+  .filter(x=>String(x.r.sid)==String(selSid))
   .map(x=>`<p>${stu(x.r.sid).name||''} | ${x.r.exam} | ${x.r.subject} | <b>${x.r.mark}/${x.r.total}</b>
   <button class="red" onclick="delResult(${x.i})">মুছুন</button></p>`).join("")
-  ||"<p>এই শ্রেণির রেজাল্ট এখনো জমা হয় নাই</p>";
+  ||"<p>এই ছাত্রের রেজাল্ট এখনো জমা হয় নাই</p>";
  $("teacherList").innerHTML=S.teachers.map((t,i)=>`<p><b>${t.name}</b> | ${t.sub} | ${t.phone}
   <button class="blue" onclick="teacherCardObj('${esc(t.name)}','${esc(t.sub)}','${esc(t.phone)}')">🪪 আইডি কার্ড</button>
   <button class="red" onclick="delTeacher(${i})">মুছুন</button></p>`).join("");
