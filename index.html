@@ -510,8 +510,19 @@ function saveIdPhoto(input,key){
   img.src=reader.result};
  reader.readAsDataURL(file)}
 function downloadCard(id,file){
- html2canvas(document.getElementById(id),{useCORS:true}).then(function(c){
+ var el=document.getElementById(id);
+ html2canvas(el,{useCORS:true,scale:2}).then(function(c){
   var a=document.createElement('a');a.download=file;
+  a.href=c.toDataURL('image/png');a.click()})}
+function downloadSheet(){
+ var el=document.getElementById('cBox');
+ var clone=el.cloneNode(true);
+ clone.style.position='absolute';clone.style.left='0';
+ clone.style.top=window.scrollY+'px';clone.style.zIndex='9999';
+ document.body.appendChild(clone);
+ html2canvas(clone,{useCORS:true,scale:2,width:1200,height:clone.scrollHeight,windowWidth:1300}).then(function(c){
+  document.body.removeChild(clone);
+  var a=document.createElement('a');a.download='result-sheet.png';
   a.href=c.toDataURL('image/png');a.click()})}
 function teacherCardObj(name,sub,phone){
  phone=enD(phone);
@@ -556,21 +567,29 @@ function showMarksheet(s,rows,exam){
  +'<span>শ্রেণি শিক্ষক</span><span>মুহতামিম</span></p></div>'
  +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'mBox\',\'marksheet.png\')">⬇️ মার্কশিট ডাউনলোড</button></div>')}
 function showClassSheet(cls,exam,subjects,rows){
- panel('<div class="card"><div id="cBox" style="border:3px double #14532d;padding:16px;background:#fff">'
- +'<h2 style="color:#14532d;text-align:center;margin:0;font-size:20px">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
- +'<h3 style="text-align:center;margin:6px 0">'+cls+' • '+exam+' • রেজাল্ট শিট</h3>'
- +'<div style="overflow-x:auto"><table style="font-size:13px;white-space:nowrap">'
- +'<tr><th>আইডি</th><th>নাম</th>'
- +subjects.map(function(x){return '<th>'+x+'</th>'}).join('')
- +'<th>মোট</th><th>শতকরা</th></tr>'
+ var td='border:1px solid #333;padding:6px 4px;text-align:center;font-size:15px';
+ var sorted=rows.slice().sort(function(a,b){return b.got-a.got});
+ rows.forEach(function(r){r.rank=sorted.indexOf(r)+1;
+  r.avg=subjects.length?Math.round(r.got/subjects.length):0;
+  r.grade=r.pc>=80?'A+':r.pc>=70?'A':r.pc>=60?'A-':r.pc>=50?'B':r.pc>=40?'C':r.pc>=33?'D':'F'});
+ panel('<div class="card"><p>শিটটা পাশে টাইনা দেখেন, ডাউনলোডে পুরাটাই এক ছবিতে আসবো।</p>'
+ +'<div style="overflow-x:auto"><div id="cBox" style="width:1200px;box-sizing:border-box;padding:24px;background:#fff;color:#000">'
+ +'<h2 style="text-align:center;margin:0;font-size:30px">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
+ +'<p style="text-align:center;margin:4px 0">মালভাঙ্গা নাগেশ্বরী, কুড়িগ্রাম।</p>'
+ +'<p style="text-align:center;margin:4px 0">'+exam+' ফলাফল</p>'
+ +'<h3 style="text-align:center;margin:6px 0;font-size:22px">'+cls+'</h3>'
+ +'<table style="border-collapse:collapse;width:100%">'
+ +'<tr><th style="'+td+'">রোল নং</th><th style="'+td+'">নাম</th>'
+ +subjects.map(function(x){return '<th style="'+td+'">'+x+'</th>'}).join('')
+ +'<th style="'+td+'">মোট</th><th style="'+td+'">গড়</th><th style="'+td+'">গ্রেড</th><th style="'+td+'">মেধাস্থান</th></tr>'
  +rows.map(function(r){
-   return '<tr><td>'+bnD(enD(r.roll))+'</td><td><b>'+r.name+'</b></td>'
-   +r.marks.map(function(m){return '<td>'+(m===''?'':bnD(m))+'</td>'}).join('')
-   +'<td><b>'+bnD(r.got)+'/'+bnD(r.tot)+'</b></td><td>'+bnD(r.pc)+'%</td></tr>'}).join('')
- +'</table></div>'
- +'<p style="display:flex;justify-content:space-between;margin-top:40px">'
- +'<span>শ্রেণি শিক্ষক</span><span>মুহতামিম</span></p></div>'
- +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'cBox\',\'result-sheet.png\')">⬇️ রেজাল্ট শিট ডাউনলোড</button></div>')}
+   return '<tr><td style="'+td+'">'+bnD(enD(r.roll))+'</td>'
+   +'<td style="'+td+';text-align:left">'+r.name+'</td>'
+   +r.marks.map(function(m){return '<td style="'+td+'">'+(m===''?'':bnD(m))+'</td>'}).join('')
+   +'<td style="'+td+'"><b>'+bnD(r.got)+'</b></td><td style="'+td+'">'+bnD(r.avg)+'</td>'
+   +'<td style="'+td+'">'+r.grade+'</td><td style="'+td+'">'+bnD(r.rank)+'</td></tr>'}).join('')
+ +'</table></div></div>'
+ +'<button style="width:100%;margin-top:12px" onclick="downloadSheet()">⬇️ রেজাল্ট শিট ডাউনলোড</button></div>')}
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
