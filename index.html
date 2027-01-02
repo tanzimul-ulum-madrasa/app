@@ -420,4 +420,390 @@ function admissionInfo(){
  +'<tr><td>* আবাসিক ফি</td><td><b>১০০/-</b></td></tr>'
  +'<tr><td>* বেতন কার্ড</td><td><b>৫০/-</b></td></td></tr>'
  +'<tr><td>* ডিজিটাল আইডি কার্ড</td><td><b>৩০০/-</b></td></tr></table>'
- +'<p style="color:#7f1d1d">
+ +'<p style="color:#7f1d1d"><b>বিঃ দ্রঃ</b> ভর্তির সময় ভর্তি ফি, চলতি মাসের বেতন, খানার বিল ও নির্ধারিত অন্যান্য ফি অগ্রিম জমা দিতে হবে। ভর্তি সম্পূর্ণ ফি অফেরত যোগ্য।</p>'
+ +'<h4>ছাত্র/ছাত্রীদের ইউনিফর্ম</h4><table>'
+ +'<tr><th>ছাত্রদের</th><th>ছাত্রীদের</th></tr>'
+ +'<tr><td>নেভি ব্লু জুব্বাহ ও পায়জামা এবং পাঁচকল্লি টুপি, বিশেষ দিনে সাদা পোশাক</td>'
+ +'<td>ছোট ছাত্রীদের নেভি ব্লু হিজাব, বড় ছাত্রীদের কালো বোরকা ও কালো হিজাব</td></tr></table>'
+ +'<h3 style="text-align:center;background:#7f1d1d;color:#fff;padding:7px;border-radius:8px">মাসিক বেতন তালিকা</h3>'
+ +'<table><tr><th>শ্রেণী</th><th>শিক্ষার্থীদের বেতন</th><th>মাদ্রাসার গাড়ীতে যাতায়াত শিক্ষার্থীদের বেতন</th></tr>'
+ +rows.map(function(r){return '<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td><td><b>'+r[2]+'</b></td></tr>'}).join('')
+ +'</table><p style="text-align:center;line-height:1.8">প্রত্যেক ইংরেজী মাসের ০৫ তারিখের মধ্যে বেতন পরিশোধ করতে হবে।<br>'
+ +'বেতন পরিশোধের সময় অবশ্যই বেতন কার্ডে লিখে নিবেন।</p>'
+ +'<h3 style="text-align:center;background:#7f1d1d;color:#fff;padding:7px;border-radius:8px">বইয়ের মূল্য তালিকা</h3>'
+ +'<table><tr><th>শ্রেণি</th><th>মূল্য</th></tr>'
+ +'<tr><td>প্লে</td><td><b>৩৫০/-</b></td></tr>'
+ +'<tr><td>নার্সারি</td><td><b>৪৩০/-</b></td></tr>'
+ +'<tr><td>প্রথম</td><td><b>৫৮০/-</b></td></tr>'
+ +'<tr><td>দ্বিতীয়</td><td><b>৬৩০/-</b></td></tr>'
+ +'<tr><td>তৃতীয়</td><td><b>৭০০/-</b></td></tr>'
+ +'<tr><td>চতুর্থ</td><td><b>৭৮০/-</b></td></tr></table>'
+ +'<p style="text-align:right;color:#7f1d1d">মাদ্রাসা কর্তৃপক্ষ</p></div>')}
+function getHisab(){try{return JSON.parse(localStorage.getItem('hisab')||'[]')}catch(x){return[]}}
+function saveHisab(d){localStorage.setItem('hisab',JSON.stringify(d))}
+function addHisabEntry(type,cat,note,amount){
+ var d=getHisab();
+ d.push({type:type,cat:cat,date:new Date().toISOString().slice(0,10),note:note,amount:amount});
+ saveHisab(d)}
+function hisab(){
+ if(window._role!='admin'){
+  var pass=prompt('পাসওয়ার্ড দিন');
+  if(pass!=='2580'){if(pass!==null)alert('পাসওয়ার্ড ভুল হইছে');return}}
+ showHisab()}
+function showHisab(){
+ var data=getHisab(),ay=0,byay=0;
+ data.forEach(function(r){if(r.type=='আয়')ay+=r.amount;else byay+=r.amount});
+ var today=new Date().toISOString().slice(0,10);
+ var rows=data.slice().reverse().map(function(r){
+  var i=data.indexOf(r);
+  return '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:9px 2px">'
+  +'<div><b>'+r.cat+'</b> '+(r.note?'- '+r.note:'')+'<br><small>'+r.date+'</small></div>'
+  +'<div><b style="color:'+(r.type=='আয়'?'#16a34a':'#dc2626')+'">'
+  +(r.type=='আয়'?'+':'-')+r.amount+' টাকা</b> '
+  +'<button class="red" onclick="delHisab('+i+')">মুছুন</button></div></div>'}).join('')
+  ||'<p>এখনো কোনো হিসাব যোগ করা হয় নাই</p>';
+ panel('<div class="card"><h3 style="text-align:center">💰 আয়-ব্যয় হিসাব</h3>'
+ +'<p>মোট আয়: <b>'+ay+' টাকা</b><br>মোট ব্যয়: <b>'+byay+' টাকা</b><br>হাতে আছে: <b>'+(ay-byay)+' টাকা</b></p>'
+ +'<select id="hType"><option>আয়</option><option>ব্যয়</option></select>'
+ +'<select id="hCat"><option>ছাত্র বেতন</option><option>ভর্তি ফি</option><option>দান/সদকা</option><option>যাকাত</option>'
+ +'<option>শিক্ষক বেতন</option><option>খাবার</option><option>বিদ্যুৎ বিল</option><option>বই-খাতা</option><option>মেরামত</option><option>অন্যান্য</option></select>'
+ +'<input id="hDate2" type="date" value="'+today+'">'
+ +'<input id="hNote" placeholder="বিবরণ (না দিলেও চলবো)">'
+ +'<input id="hAmount" type="number" placeholder="টাকার পরিমাণ">'
+ +'<button onclick="addHisab()" style="width:100%">➕ যোগ করুন</button>'
+ +'<h3>সব হিসাব</h3>'+rows+'</div>')}
+function addHisab(){
+ var amount=Number(document.getElementById('hAmount').value);
+ if(!amount){alert('টাকার পরিমাণটা লিখেন');return}
+ var d=getHisab();
+ d.push({type:document.getElementById('hType').value,
+  cat:document.getElementById('hCat').value,
+  date:document.getElementById('hDate2').value,
+  note:document.getElementById('hNote').value,amount:amount});
+ saveHisab(d);showHisab()}
+function delHisab(i){
+ if(!confirm('এই হিসাবটা মুইছা ফেলবেন?'))return;
+ var d=getHisab();d.splice(i,1);saveHisab(d);showHisab()}
+function openIdCard(name,cls,roll,phone,guardian){
+ roll=enD(roll);phone=enD(phone);
+ var key='idphoto_'+name+'_'+roll;
+ var photo=localStorage.getItem(key)||'';
+ var qr=encodeURIComponent('তানযীমুল উলূম হিফ্জ মাদ্রাসা\nনাম: '+name
+  +'\nপিতা: '+(guardian||'')+'\nশ্রেণি: '+cls+'\nআইডি নং: '+roll+'\nমোবাইল: '+phone);
+ panel('<div style="max-width:330px;margin:auto;text-align:center">'
+ +'<div id="idCard" style="background:#0a1f33;border-radius:18px;overflow:hidden;color:#fff">'
+ +'<div style="background:#12c2d4;padding:14px 10px 0">'
+ +'<div style="font-size:17px;color:#083344">مدرسة التحفيظ العلوم</div>'
+ +'<div style="font-size:21px;font-weight:bold;color:#083344">তানযীমুল উলূম হিফ্জ মাদ্রাসা</div>'
+ +(photo?'<img src="'+photo+'" style="width:118px;height:118px;object-fit:cover;border-radius:50%;border:6px solid #12c2d4;margin:12px 0 -34px;position:relative;background:#fff">'
+  :'<div style="width:118px;height:118px;margin:12px auto -34px;border-radius:50%;border:6px solid #12c2d4;background:#dcfce7;font-size:56px;line-height:118px;position:relative">👦</div>')
+ +'</div><div style="padding:44px 16px 16px">'
+ +'<h3 style="margin:4px 0;font-size:20px">'+name+'</h3>'
+ +(guardian?'<p style="margin:3px">পিতা: <b>'+guardian+'</b></p>':'')
+ +'<p style="margin:3px">শ্রেণি: <b>'+cls+'</b> | আইডি নং: <b>'+bnD(roll)+'</b></p>'
+ +'<p style="margin:3px">মোবাইল: '+bnD(phone)+'</p>'
+ +'<img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data='+qr+'" style="width:96px;height:96px;margin-top:8px;background:#fff;padding:4px;border-radius:8px">'
+ +'<p style="font-size:12px">মালভাঙ্গা, নাগেশ্বরী, কুড়িগ্রাম</p>'
+ +'</div></div>'
+ +'<label style="display:block;background:#fff;border-radius:10px;padding:11px;margin-top:12px">📷 ছবি যোগ করুন (ঐচ্ছিক)'
+ +'<input type="file" accept="image/*" style="display:none" onchange="saveIdPhoto(this,\''+key+'\')"></label>'
+ +'<button style="width:100%;margin-top:9px" onclick="downloadCard(\'idCard\',\'id-card.png\')">⬇️ কার্ড ডাউনলোড করুন</button>'
+ +'</div>');
+ window._idArgs=[name,cls,roll,phone,guardian]}
+function saveIdPhoto(input,key){
+ var file=input.files[0];if(!file)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  var img=new Image();
+  img.onload=function(){
+   var c=document.createElement('canvas');
+   var scale=Math.min(1,400/img.width);
+   c.width=img.width*scale;c.height=img.height*scale;
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   localStorage.setItem(key,c.toDataURL('image/jpeg',0.8));
+   openIdCard.apply(null,window._idArgs)};
+  img.src=reader.result};
+ reader.readAsDataURL(file)}
+function downloadCard(id,file){
+ var el=document.getElementById(id);
+ html2canvas(el,{useCORS:true,scale:2}).then(function(c){
+  var a=document.createElement('a');a.download=file;
+  a.href=c.toDataURL('image/png');a.click()})}
+function downloadSheet(){
+ var el=document.getElementById('cBox');
+ var clone=el.cloneNode(true);
+ clone.style.position='absolute';clone.style.left='0';
+ clone.style.top=window.scrollY+'px';clone.style.zIndex='9999';
+ document.body.appendChild(clone);
+ html2canvas(clone,{useCORS:true,scale:2,width:1200,height:clone.scrollHeight,windowWidth:1300}).then(function(c){
+  document.body.removeChild(clone);
+  var a=document.createElement('a');a.download='result-sheet.png';
+  a.href=c.toDataURL('image/png');a.click()})}
+function teacherCardObj(name,sub,phone){
+ phone=enD(phone);
+ var qr=encodeURIComponent('T:'+(phone||name));
+ panel('<div style="max-width:330px;margin:auto;text-align:center">'
+ +'<div id="tCard" style="background:#fff;border:2px solid #0891b2;border-radius:16px;overflow:hidden">'
+ +'<div style="background:linear-gradient(135deg,#22d3ee,#0891b2);color:#fff;padding:14px">'
+ +'<div style="font-size:19px;font-weight:bold">তানযীমুল উলূম হিফ্জ মাদ্রাসা</div>'
+ +'<div style="font-size:12px">মালভাঙ্গা, নাগেশ্বরী, কুড়িগ্রাম</div>'
+ +'<div style="background:#fff;color:#0891b2;display:inline-block;padding:2px 16px;border-radius:20px;margin-top:6px;font-weight:bold">শিক্ষক</div></div>'
+ +'<div style="padding:16px"><div style="font-size:52px">👨‍🏫</div>'
+ +'<h3 style="margin:6px 0">'+name+'</h3>'
+ +'<p style="margin:3px">পদবি: '+(sub||'')+'</p>'
+ +'<p style="margin:3px">মোবাইল: '+bnD(phone)+'</p>'
+ +'<img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data='+qr+'" width="105">'
+ +'<p style="font-size:12px;margin:4px">হাজিরার জন্য স্ক্যান করুন</p></div></div>'
+ +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'tCard\',\'teacher-card.png\')">⬇️ কার্ড ডাউনলোড</button></div>')}
+function showReceipt(title,rows){
+ panel('<div class="card"><div id="rBox" style="border:3px double #14532d;padding:22px;background:#fff">'
+ +'<h2 style="color:#14532d;text-align:center;margin:0">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
+ +'<p style="text-align:center">মালভাঙ্গা, নাগেশ্বরী, কুড়িগ্রাম</p>'
+ +'<h3 style="text-align:center">'+title+'</h3><table>'
+ +rows.map(function(r){return '<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td></tr>'}).join('')
+ +'</table><p style="display:flex;justify-content:space-between;margin-top:50px">'
+ +'<span>আদায়কারীর স্বাক্ষর</span><span>মুহতামিমের স্বাক্ষর</span></p></div>'
+ +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'rBox\',\'receipt.png\')">⬇️ রশিদ ডাউনলোড</button></div>')}
+function showMarksheet(s,rows,exam,rank){
+ var got=rows.reduce(function(a,r){return a+(+r.mark||0)},0);
+ var tot=rows.reduce(function(a,r){return a+(+r.total||0)},0);
+ var pc=tot?Math.round(got/tot*100):0;
+ var avg=rows.length?Math.round(got/rows.length):0;
+ var grade=pc>=80?'মুমতায':pc>=65?'জায়্যিদ জিদ্দান':pc>=50?'জায়্যিদ':pc>=35?'মাকবুল':'রাসিব';
+ var gl=pc>=80?'A+':pc>=70?'A':pc>=60?'A-':pc>=50?'B':pc>=40?'C':pc>=33?'D':'F';
+ var title=exam.indexOf('পরীক্ষা')>-1?exam+'র মার্কশিট':exam+' পরীক্ষার মার্কশিট';
+ panel('<div class="card"><div id="mBox" style="border:3px double #14532d;padding:22px;background:#fff;text-align:center">'
+ +'<h2 style="color:#14532d;margin:0">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
+ +'<h3>'+title+'</h3>'
+ +'<p>নাম: <b>'+(s.name||'')+'</b> • '+(s.cls||'')+' • আইডি: '+bnD(enD(s.roll))+'</p>'
+ +'<table><tr><th>বিষয়</th><th>প্রাপ্ত</th><th>পূর্ণমান</th></tr>'
+ +rows.map(function(r){return '<tr><td>'+r.subject+'</td><td>'+bnD(r.mark)+'</td><td>'+bnD(r.total)+'</td></tr>'}).join('')
+ +'<tr><th>মোট</th><th>'+bnD(got)+'</th><th>'+bnD(tot)+'</th></tr></table>'
+ +'<h3>শতকরা: '+bnD(pc)+'% | বিভাগ: '+grade+'</h3>'
+ +'<h3>গড়: '+bnD(avg)+' | গ্রেড: '+gl+' | মেধাস্থান: '+bnD(rank||'-')+'</h3>'
+ +'<p style="display:flex;justify-content:space-between;margin-top:44px">'
+ +'<span>শ্রেণি শিক্ষক</span><span>মুহতামিম</span></p></div>'
+ +'<button style="width:100%;margin-top:12px" onclick="downloadCard(\'mBox\',\'marksheet.png\')">⬇️ মার্কশিট ডাউনলোড</button></div>')}
+function showClassSheet(cls,exam,subjects,rows){
+ var td='border:1px solid #333;padding:6px 4px;text-align:center;font-size:15px';
+ var sorted=rows.slice().sort(function(a,b){return b.got-a.got});
+ rows.forEach(function(r){r.rank=sorted.indexOf(r)+1;
+  r.avg=subjects.length?Math.round(r.got/subjects.length):0;
+  r.grade=r.pc>=80?'A+':r.pc>=70?'A':r.pc>=60?'A-':r.pc>=50?'B':r.pc>=40?'C':r.pc>=33?'D':'F'});
+ panel('<div class="card"><p>শিটটা পাশে টাইনা দেখেন, ডাউনলোডে পুরাটাই এক ছবিতে আসবো।</p>'
+ +'<div style="overflow-x:auto"><div id="cBox" style="width:1200px;box-sizing:border-box;padding:24px;background:#fff;color:#000">'
+ +'<h2 style="text-align:center;margin:0;font-size:30px">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
+ +'<p style="text-align:center;margin:4px 0">মালভাঙ্গা নাগেশ্বরী, কুড়িগ্রাম।</p>'
+ +'<p style="text-align:center;margin:4px 0">'+exam+' ফলাফল</p>'
+ +'<h3 style="text-align:center;margin:6px 0;font-size:22px">'+cls+'</h3>'
+ +'<table style="border-collapse:collapse;width:100%">'
+ +'<tr><th style="'+td+'">রোল নং</th><th style="'+td+'">নাম</th>'
+ +subjects.map(function(x){return '<th style="'+td+'">'+x+'</th>'}).join('')
+ +'<th style="'+td+'">মোট</th><th style="'+td+'">গড়</th><th style="'+td+'">গ্রেড</th><th style="'+td+'">মেধাস্থান</th></tr>'
+ +rows.map(function(r){
+   return '<tr><td style="'+td+'">'+bnD(enD(r.roll))+'</td>'
+   +'<td style="'+td+';text-align:left">'+r.name+'</td>'
+   +r.marks.map(function(m){return '<td style="'+td+'">'+(m===''?'':bnD(m))+'</td>'}).join('')
+   +'<td style="'+td+'"><b>'+bnD(r.got)+'</b></td><td style="'+td+'">'+bnD(r.avg)+'</td>'
+   +'<td style="'+td+'">'+r.grade+'</td><td style="'+td+'">'+bnD(r.rank)+'</td></tr>'}).join('')
+ +'</table></div></div>'
+ +'<button style="width:100%;margin-top:12px" onclick="downloadSheet()">⬇️ রেজাল্ট শিট ডাউনলোড</button></div>')}
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,doc,setDoc,onSnapshot,collection,addDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyAamAkrbO8o6j-RHvKAznKBOEf9H6elqgs",authDomain:"tanzimul-ulum-madrasa.firebaseapp.com",projectId:"tanzimul-ulum-madrasa",storageBucket:"tanzimul-ulum-madrasa.firebasestorage.app",messagingSenderId:"338222397131",appId:"1:338222397131:web:e47bb4d3cea98769bb8d4e"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const CLASSES=["প্লে","নার্সারি","কেজি","প্রথম শ্রেণি","দ্বিতীয় শ্রেণি","তৃতীয় শ্রেণি","চতুর্থ শ্রেণি","পঞ্চম শ্রেণি","নাজেরা বিভাগ","হিফ্জ বিভাগ","ইয়াজদহম","দহম","মিজান","নাহবেমীর","হেদায়াতুন নাহু","কাফিয়া","মিজান জামাত","কিতাব বিভাগ"];
+const DEF={"চতুর্থ শ্রেণি":["কোরআন","বাংলা","গণিত","ইংরেজি","সমাজ ও বিজ্ঞান","ইংলিশ ওয়ার্ড বুক","ভুগোল","উর্দু কায়দা"],
+"পঞ্চম শ্রেণি":["কোরআন","বাংলা","গণিত","ইংরেজি","সমাজ ও বিজ্ঞান","ভূগোল","সাধারণ জ্ঞান","এসো আরবি শিখি (১) খন্ড"],
+"হিফ্জ বিভাগ":["কোরআন হিফজ","কোরআন মশক","দোয়া ও মাসায়িল","তাজবিদ ও ছিফাত"]};
+let S={students:[],fees:[],attendance:[],results:[],teachers:[],homework:[],subjects:{}};
+let admissions=[],stream=null,seeded=false,tickCls="",editingId=null;
+const $=id=>document.getElementById(id);
+CLASSES.forEach(c=>{["aClass","cClass","sClass","fClass","feeClass","rClass","hClass","subClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
+$("fClass").innerHTML='<option value="">সব শ্রেণি</option>'+$("fClass").innerHTML;
+$("feeClass").innerHTML='<option value="">সব শ্রেণি</option>'+$("feeClass").innerHTML;
+$("rClass").innerHTML='<option value="">সব শ্রেণি</option>'+$("rClass").innerHTML;
+$("attDate").value=$("hDate").value=new Date().toISOString().slice(0,10);
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){$("msg").textContent="লগইন হয়নি, ইমেইল ও পাসওয়ার্ড দেখুন"}};
+window.logout=async()=>{await signOut(auth);location.reload()};
+window.applyAdmission=async()=>{if(!$("aName").value.trim())return alert("ছাত্রের নাম লিখুন");
+try{await addDoc(collection(db,"admissions"),{name:$("aName").value,father:$("aFather").value,phone:$("aPhone").value,cls:$("aClass").value,addr:$("aAddr").value,time:Date.now()});
+$("msg").textContent="আলহামদুলিল্লাহ, আবেদন পৌঁছেছে";}catch(e){$("msg").textContent="আবেদন পাঠানো যায়নি"}};
+onAuthStateChanged(auth,u=>{
+ if(u&&!window._role){window._role='admin';
+  $("loginBox").classList.add("hidden");$("app").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");}
+ if(u){onSnapshot(doc(db,"data","main"),d=>{if(d.exists())S={...S,...d.data()};
+  if(Array.isArray(S.subjects)||!S.subjects)S.subjects={};
+  if(!seeded){seeded=true;let ch=false;for(let c in DEF){let old=S.subjects[c]||[];
+   let m=[...new Set([...old,...DEF[c]])];if(m.length!=old.length){S.subjects[c]=m;ch=true}}
+   if(ch)save();}
+  if(window._role=='admin')render()});
+ onSnapshot(collection(db,"admissions"),q=>{admissions=q.docs.map(d=>({id:d.id,...d.data()}));
+  if(window._role=='admin')render()});}
+});
+const save=()=>setDoc(doc(db,"data","main"),S).catch(e=>alert(e.message));
+const stu=id=>S.students.find(x=>x.id==id)||{};
+const esc=s=>String(s??'').replace(/'/g,"\\'");
+function opts(id){let v=$(id).value;$(id).innerHTML=S.students.map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("");if(v)$(id).value=v}
+function subOpts(){let c=stu($("rStudent").value).cls||CLASSES[0];
+ $("rSubject").innerHTML=(S.subjects[c]||[]).map(x=>`<option>${x}</option>`).join("");
+ $("hSubject").innerHTML=(S.subjects[$("hClass").value]||[]).map(x=>`<option>${x}</option>`).join("")}
+window.show=id=>{closePanel();document.querySelectorAll("#app section").forEach(x=>x.classList.add("hidden"));
+ $(id).classList.remove("hidden");render();$(id).scrollIntoView({behavior:"smooth"})};
+window.menuGo=id=>{
+ if(window._role=='admin')return show(id);
+ if(window._role=='teacher')return teacherGo(id);
+ if(window._role=='guardian')return guardianGo(id);
+ if(id=='admissions'){$("aName").scrollIntoView({behavior:'smooth'});$("aName").focus();return}
+ alert('আগে লগইন করুন');$("loginBox").scrollIntoView({behavior:'smooth'})};
+window.addStudent=()=>{if(!$("sName").value.trim())return alert("নাম লিখুন");
+ let info={name:$("sName").value.trim(),cls:$("sClass").value,roll:$("sRoll").value.trim(),phone:$("sPhone").value.trim(),guardian:$("gName").value.trim()};
+ if(editingId){let s=stu(editingId);Object.assign(s,info);alert("তথ্য বদলানো হইছে ✅")}
+ else S.students.push({id:Date.now(),...info});
+ cancelEdit();save()};
+window.editStudent=id=>{let s=stu(id);editingId=id;
+ if(![...$("sClass").options].some(o=>o.value==s.cls))$("sClass").innerHTML+=`<option>${s.cls}</option>`;
+ $("sName").value=s.name||"";$("sClass").value=s.cls||"";
+ $("sRoll").value=s.roll||"";$("sPhone").value=s.phone||"";
+ $("gName").value=s.guardian||"";
+ $("addStudentBtn").textContent="💾 বদলানো তথ্য সেভ করুন";
+ $("sName").scrollIntoView({behavior:"smooth"});$("sName").focus()};
+window.cancelEdit=()=>{editingId=null;
+ $("sName").value=$("sRoll").value=$("sPhone").value=$("gName").value="";
+ $("addStudentBtn").textContent="যোগ করুন"};
+window.delStudent=id=>{if(confirm("মুছবেন?")){S.students=S.students.filter(x=>x.id!=id);save()}};
+window.addFee=()=>{let amt=+$("feeAmt").value;if(!amt)return alert("টাকার পরিমাণ লিখুন");
+ let s=stu($("feeStudent").value);
+ S.fees.unshift({id:Date.now(),sid:$("feeStudent").value,month:$("feeMonth").value,type:$("feeType").value||"বেতন",amt:amt});
+ save();if(window.addHisabEntry)addHisabEntry('আয়','ছাত্র বেতন',s.name+', '+$("feeMonth").value,amt)};
+window.delFee=i=>{if(confirm("মুছবেন?")){S.fees.splice(i,1);save()}};
+window.addResult=()=>{let m=+$("rMark").value,t=+$("rTotal").value;
+ if(t>0&&m>t)return alert("প্রাপ্ত নম্বর পূর্ণ নম্বরের বেশি হইতে পারে না");
+ S.results.unshift({id:Date.now(),sid:$("rStudent").value,subject:$("rSubject").value,exam:$("rExam").value,mark:$("rMark").value,total:$("rTotal").value});save()};
+window.delResult=i=>{if(confirm("মুছবেন?")){S.results.splice(i,1);save()}};
+window.addTeacher=()=>{S.teachers.push({id:Date.now(),name:$("tName").value,sub:$("tSub").value,phone:$("tPhone").value});save()};
+window.delTeacher=i=>{if(confirm("মুছবেন?")){S.teachers.splice(i,1);save()}};
+window.addHomework=()=>{S.homework.unshift({id:Date.now(),cls:$("hClass").value,subject:$("hSubject").value,date:$("hDate").value,text:$("hText").value});save()};
+window.addSubject=async()=>{let c=$("subClass").value;S.subjects[c]=S.subjects[c]||[];
+ let n=$("subName").value.trim();if(n&&!S.subjects[c].includes(n))S.subjects[c].push(n);
+ $("subName").value="";await save();render()};
+window.delSubject=async(c,i)=>{S.subjects[c].splice(i,1);await save();render()};
+window.startCam=async()=>{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});$("cam").srcObject=stream};
+window.markFace=()=>{let v=$("cam"),c=$("snap");c.width=160;c.height=120;
+ c.getContext("2d").drawImage(v,0,0,160,120);
+ S.attendance.unshift({id:Date.now(),sid:$("attStudent").value,date:$("attDate").value,status:"উপস্থিত",photo:c.toDataURL("image/jpeg",.5)});save();alert("হাজিরা হয়েছে")};
+window.approve=async id=>{let a=admissions.find(x=>x.id==id);
+ S.students.push({id:Date.now(),name:a.name,cls:a.cls,roll:"",phone:a.phone,guardian:a.father});
+ await save();await deleteDoc(doc(db,"admissions",id))};
+window.delAdm=async id=>{if(confirm("মুছবেন?"))await deleteDoc(doc(db,"admissions",id))};
+window.importStudents=async()=>{let text=$("importBox").value.trim();
+ if(!text)return alert("আগে তথ্য পেস্ট করুন");
+ let bn=s=>(s||"").replace(/[০-৯]/g,x=>"০১২৩৪৫৬৭৮৯".indexOf(x));
+ let blocks=text.split(/(?=নাম\s*[:：\-])/).filter(b=>b.trim());
+ let added=0,skipped=0;
+ blocks.forEach(b=>{let get=keys=>{for(let k of keys){let m=b.match(new RegExp(k+"\\s*[:：\\-]?\\s*(.+)"));if(m)return m[1].trim()}return ""};
+  let name=get(["নাম"]),roll=bn(get(["আইডি নং","আইডি","রোল"]));
+  let cls=get(["সেকশন"])||get(["শ্রেণি/জামাত","শ্রেণি","জামাত"]);
+  let phone=bn(get(["অভিভাবকের মোবাইল","মোবাইল","ফোন"]));
+  let guardian=get(["পিতা","অভিভাবক"]);
+  if(!name||(roll&&S.students.some(s=>s.name==name&&s.roll==roll))){skipped++;return}
+  S.students.push({id:Date.now()+added,name,cls,roll,phone,guardian});added++});
+ await save();render();$("importMsg").innerText=added+" জন যোগ হইছে, "+skipped+" জন বাদ গেছে।"};
+window.setTickCls=v=>{tickCls=v;render()};
+window.markTick=async(id,st)=>{let date=$("attDate").value;
+ S.attendance=S.attendance.filter(x=>!(x.sid==id&&x.date==date));
+ S.attendance.unshift({id:Date.now(),sid:id,date,status:st,photo:""});await save();render()};
+window.smsAtt=id=>{let s=stu(id),date=$("attDate").value;
+ let r=S.attendance.find(x=>x.sid==id&&x.date==date);
+ let st=r?(r.status||"উপস্থিত"):"";
+ if(!st)return alert("আগে উপস্থিত/অনুপস্থিত টিক দিন");
+ if(!s.phone)return alert("অভিভাবকের মোবাইল নম্বর দেওয়া নাই");
+ let msg="আসসালামু আলাইকুম। আপনার সন্তান "+s.name+" ("+(s.cls||"")+", রোল "+(s.roll||"")+") আজ "+date+" তারিখে মাদ্রাসায় "+st+" ছিল। তানযীম মাদ্রাসা";
+ location.href="sms:"+s.phone+"?body="+encodeURIComponent(msg)};
+window.printFee=i=>{let f=S.fees[i],s=stu(f.sid);
+ showReceipt("বেতন / ফি আদায়ের রশিদ",[["তারিখ",new Date(f.id).toLocaleDateString("bn-BD")],["ছাত্রের নাম",s.name||""],["শ্রেণি",s.cls||""],["রোল",s.roll||""],["মাস",f.month||""],["খাত",f.type||""],["মোট টাকা",(f.amt||0)+" টাকা"]])};
+window.printAdm=id=>{let a=admissions.find(x=>x.id==id);if(!a)return;
+ showReceipt("ভর্তি (এডমিশন) রশিদ",[["তারিখ",a.time?new Date(a.time).toLocaleDateString("bn-BD"):""],["ছাত্রের নাম",a.name||""],["পিতার নাম",a.father||""],["শ্রেণি",a.cls||""],["মোবাইল",a.phone||""],["ঠিকানা",a.addr||""]])};
+window.printResult=()=>{let sid=$("rStudent").value,exam=$("rExam").value.trim();
+ let rows=S.results.filter(r=>r.sid==sid&&(!exam||r.exam==exam));
+ if(!rows.length)return alert("এই ছাত্রের রেজাল্ট পাওয়া যায়নি");
+ let ex=exam||rows[0].exam,s=stu(sid);
+ let mates=S.students.filter(x=>x.cls==s.cls);
+ let totals=mates.map(x=>({id:String(x.id),
+  got:S.results.filter(r=>String(r.sid)==String(x.id)&&r.exam==ex)
+   .reduce((a,r)=>a+(+r.mark||0),0)})).sort((a,b)=>b.got-a.got);
+ let rank=totals.findIndex(x=>x.id==String(sid))+1;
+ showMarksheet(s,rows,ex,rank)};
+window.printClassSheet=()=>{let rc=$("rClass").value,exam=$("rExam").value.trim();
+ if(!rc)return alert("আগে উপরে শ্রেণিটা বাছুন");
+ let studs=S.students.filter(s=>s.cls==rc||s.cls==rc.split(" ")[0]);
+ let ids=studs.map(s=>String(s.id));
+ let res=S.results.filter(r=>ids.includes(String(r.sid))&&(!exam||r.exam==exam));
+ if(!res.length)return alert("এই শ্রেণির রেজাল্ট পাওয়া যায়নি, পরীক্ষার নামটা ঠিক লিখছেন কিনা দেখুন");
+ let subjects=[...new Set(res.map(r=>r.subject))];
+ let rows=studs.map(s=>{let mine=res.filter(r=>String(r.sid)==String(s.id));
+  let got=mine.reduce((a,r)=>a+(+r.mark||0),0);
+  let tot=mine.reduce((a,r)=>a+(+r.total||0),0);
+  return{name:s.name,roll:s.roll,got:got,tot:tot,pc:tot?Math.round(got/tot*100):0,
+   marks:subjects.map(sub=>{let f=mine.find(r=>r.subject==sub);return f?f.mark:''})}});
+ showClassSheet(rc,exam||res[0].exam,subjects,rows)};
+function render(){
+ if(Array.isArray(S.subjects)||!S.subjects)S.subjects={};
+ opts("attStudent");
+ let rc=$("rClass").value,rv=$("rStudent").value;
+ $("rStudent").innerHTML=S.students.filter(s=>!rc||s.cls==rc||s.cls==rc.split(" ")[0])
+  .map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("");
+ if(rv)$("rStudent").value=rv;
+ subOpts();
+ let fec=$("feeClass").value,fev=$("feeStudent").value;
+ $("feeStudent").innerHTML=S.students.filter(s=>!fec||s.cls==fec||s.cls==fec.split(" ")[0])
+  .map(s=>`<option value="${s.id}">${s.name} (${s.cls}, রোল ${s.roll})</option>`).join("");
+ if(fev)$("feeStudent").value=fev;
+ let total=S.fees.reduce((a,x)=>a+(x.amt||0),0);
+ $("summary").innerHTML=`ছাত্র: ${S.students.length} জন<br>শিক্ষক: ${S.teachers.length} জন<br>মোট আদায়: ${total} টাকা<br>ভর্তি আবেদন: ${admissions.length}টি`;
+ let fc=$("fClass").value;
+ $("studentList").innerHTML="<table>"+S.students.filter(s=>!fc||s.cls==fc||s.cls==fc.split(" ")[0])
+  .map(s=>`<tr><td>${s.roll}</td><td>${s.name}<br><small>${s.cls||""}</small></td><td>${s.phone}</td>
+  <td><button style="background:#7c3aed" onclick="openIdCard('${esc(s.name)}','${esc(s.cls)}','${esc(s.roll)}','${esc(s.phone)}','${esc(s.guardian||'')}')">🪪</button>
+  <button class="blue" onclick="editStudent(${s.id})">✏️ এডিট</button>
+  <button class="red" onclick="delStudent(${s.id})">মুছুন</button></td></tr>`).join("")+"</table>";
+ $("feeList").innerHTML=S.fees.map((f,i)=>`<p>${stu(f.sid).name||''} | ${f.month} | ${f.type} | <b>${f.amt} টাকা</b>
+  <button class="blue" onclick="printFee(${i})">🧾 রশিদ</button>
+  <button class="red" onclick="delFee(${i})">মুছুন</button></p>`).join("");
+ let date=$("attDate").value;
+ let cs=["প্লে","নার্সারী","প্রথম শ্রেণি","২য় শ্রেণি","৩য় শ্রেণি","৪র্থ শ্রেণি","পঞ্চম শ্রেণি","নাজেরা","হিফজ","ইয়াজ দহম","দহম","মিজান","নাহবেমির","হেদায়েতুন্নাহু","ক্বাফিয়া"];
+ let list=S.students.filter(s=>!tickCls||((s.cls||"").includes(tickCls)&&!(tickCls=="দহম"&&(s.cls||"").includes("ইয়াজ"))));
+ $("tickList").innerHTML="<h3>✔ টিক চিহ্ন হাজিরা</h3><select onchange='setTickCls(this.value)'><option value=''>সব জামাত</option>"
+  +cs.map(x=>`<option ${x==tickCls?"selected":""}>${x}</option>`).join("")+"</select><p>মোট ছাত্র: "+list.length+"</p>"
+  +list.map(s=>{let r=S.attendance.find(x=>x.sid==s.id&&x.date==date);
+   return `<p><b>${s.name}</b> রোল ${s.roll||""} ${s.cls||""} ${r?("- "+(r.status||"উপস্থিত")):""}<br>
+   <button onclick="markTick('${s.id}','উপস্থিত')">✔ উপস্থিত</button>
+   <button class="red" onclick="markTick('${s.id}','অনুপস্থিত')">✘ অনুপস্থিত</button>
+   <button class="blue" onclick="smsAtt('${s.id}')">✉️ SMS</button></p>`}).join("");
+ $("attList").innerHTML=S.attendance.filter(a=>a.date==date&&a.photo)
+  .map(a=>`<p><img class="face" src="${a.photo}"> ${stu(a.sid).name||''}</p>`).join("");
+ let selSid=$("rStudent").value;
+ $("resultList").innerHTML=S.results.map((r,i)=>({r,i}))
+  .filter(x=>String(x.r.sid)==String(selSid))
+  .map(x=>`<p>${stu(x.r.sid).name||''} | ${x.r.exam} | ${x.r.subject} | <b>${x.r.mark}/${x.r.total}</b>
+  <button class="red" onclick="delResult(${x.i})">মুছুন</button></p>`).join("")
+  ||"<p>এই ছাত্রের রেজাল্ট এখনো জমা হয় নাই</p>";
+ $("teacherList").innerHTML=S.teachers.map((t,i)=>`<p><b>${t.name}</b> | ${t.sub} | ${t.phone}
+  <button class="blue" onclick="teacherCardObj('${esc(t.name)}','${esc(t.sub)}','${esc(t.phone)}')">🪪 আইডি কার্ড</button>
+  <button class="red" onclick="delTeacher(${i})">মুছুন</button></p>`).join("");
+ $("homeworkList").innerHTML=S.homework.map(h=>`<p>${h.date} | ${h.cls} | ${h.subject}<br>${h.text}</p>`).join("");
+ $("admList").innerHTML=admissions.map(a=>`<div class="card"><b>${a.name}</b><br>পিতা: ${a.father}<br>ক্লাস: ${a.cls}<br>মোবাইল: ${a.phone}<br>${a.addr}<br>
+  <button onclick="approve('${a.id}')">ভর্তি নিশ্চিত করুন</button>
+  <button class="blue" onclick="printAdm('${a.id}')">🧾 এডমিশন রশিদ</button>
+  <button class="red" onclick="delAdm('${a.id}')">মুছুন</button></div>`).join("")||"আবেদন নাই";
+ let c=$("subClass").value;
+ $("subjectList").innerHTML=(S.subjects[c]||[]).map((s,i)=>`<div>${i+1}. ${s}
+  <button class="red" onclick="delSubject('${c}',${i})">মুছুন</button></div>`).join("")||"কোনো সাবজেক্ট নাই";
+}
+window.render=render;
+</script>
+</body></html>
