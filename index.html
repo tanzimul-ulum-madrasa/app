@@ -45,6 +45,7 @@ img.face{width:55px;border-radius:8px}.banner{width:100%;display:block}
 <button onclick="menuGo('admissions')">ভর্তি আবেদন</button>
 <button onclick="menuGo('homework')">হোমওয়ার্ক</button>
 <button onclick="menuGo('subjects')">সাবজেক্ট</button>
+<button onclick="menuGo('noticeEdit')">📌 নোটিশ লিখুন</button>
 <button class="gray hidden" id="logoutBtn" onclick="logout()">লগআউট</button>
 </div>
 <div id="panel"></div>
@@ -149,6 +150,11 @@ img.face{width:55px;border-radius:8px}.banner{width:100%;display:block}
 <input id="subName" placeholder="নতুন সাবজেক্টের নাম">
 <button onclick="addSubject()">যোগ করুন</button>
 <div id="subjectList"></div></section>
+<section id="noticeEdit" class="card hidden"><h3>📌 নোটিশ লিখুন / বদলান</h3>
+<input id="nTitle" placeholder="নোটিশের শিরোনাম, যেমন: নোটিশ">
+<textarea id="nText" rows="8" placeholder="নোটিশের লেখাটা এখানে লিখুন"></textarea>
+<button onclick="saveNotice()" style="width:100%">💾 নোটিশ সেভ করুন</button>
+<p id="nMsg"></p></section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -173,6 +179,7 @@ function patchField(name,val){var o={};o[name]=fv(val);
   headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:o})})}
 function bnD(s){return String(s==null?'':s).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})}
 function enD(s){return String(s==null?'':s).replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)})}
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function panel(html){var p=document.getElementById('panel');
  p.innerHTML='<div style="max-width:560px;margin:auto">'+html+
  '<button class="gray" style="width:100%;margin:10px 0" onclick="closePanel()">বন্ধ করুন</button></div>';
@@ -388,13 +395,38 @@ function markScan(txt){stopScan();
   patchField('attendance',att).then(function(r){msg.textContent=r.ok?name+' এর হাজিরা হয়েছে ✅':'হাজিরা জমা হয়নি'});
  })}
 function notice(){
- panel('<div class="card" style="text-align:center">'
- +'<h2 style="color:#14532d;margin:0">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
- +'<p>মালভাঙ্গা, নাগেশ্বরী, কুড়িগ্রাম</p>'
- +'<h3 style="display:inline-block;border:2px solid #14532d;border-radius:8px;padding:4px 22px">নোটিশ</h3>'
- +'<p style="text-align:justify;line-height:1.9">এতদ্বারা সকল শিক্ষার্থী ও অভিভাবকদের জানানো যাচ্ছে যে, ২০২৬ সালের বার্ষিক পরীক্ষা শেষ হওয়ার পর ২৬/১২/২০২৬ হইতে ০১/০১/২০২৭ পর্যন্ত মাদ্রাসার শিক্ষাদান কর্মসূচি বন্ধ থাকিবে।</p>'
- +'<p style="text-align:justify;line-height:1.9">উল্লেখিত তারিখের মধ্যে পুরাতন শিক্ষার্থীদের ২০২৭ শিক্ষাবর্ষের ভর্তি সম্পন্ন করার জন্য অভিভাবকদের বিশেষভাবে অনুরোধ করা হইল।</p>'
- +'<p style="text-align:right">পরিচালক<br>তানযীমুল উলূম হিফ্জ মাদ্রাসা</p></div>')}
+ panel('<div class="card" style="text-align:center"><p>অপেক্ষা করুন...</p></div>');
+ loadData().then(function(data){
+  var n=(data&&data.notice&&data.notice.text)?data.notice:null;
+  var title=n?(n.title||'নোটিশ'):'নোটিশ';
+  var text=n?n.text:'এতদ্বারা সকল শিক্ষার্থী ও অভিভাবকদের জানানো যাচ্ছে যে, ২০২৬ সালের বার্ষিক পরীক্ষা শেষ হওয়ার পর ২৬/১২/২০২৬ হইতে ০১/০১/২০২৭ পর্যন্ত মাদ্রাসার শিক্ষাদান কর্মসূচি বন্ধ থাকিবে।\n\nউল্লেখিত তারিখের মধ্যে পুরাতন শিক্ষার্থীদের ২০২৭ শিক্ষাবর্ষের ভর্তি সম্পন্ন করার জন্য অভিভাবকদের বিশেষভাবে অনুরোধ করা হইল।';
+  panel('<div class="card" style="text-align:center">'
+  +'<h2 style="color:#14532d;margin:0">তানযীমুল উলূম হিফ্জ মাদ্রাসা</h2>'
+  +'<p>মালভাঙ্গা, নাগেশ্বরী, কুড়িগ্রাম</p>'
+  +'<h3 style="display:inline-block;border:2px solid #14532d;border-radius:8px;padding:4px 22px">'+escHtml(title)+'</h3>'
+  +(n&&n.date?'<p>তারিখ: '+bnD(n.date)+'</p>':'')
+  +'<p style="text-align:justify;line-height:1.9">'+escHtml(text).replace(/\n/g,'<br>')+'</p>'
+  +'<p style="text-align:right">পরিচালক<br>তানযীমুল উলূম হিফ্জ মাদ্রাসা</p></div>');
+ }).catch(function(){panel('<div class="card"><p>নোটিশ আনা যায়নি, ইন্টারনেট দেখুন</p></div>')})}
+function loadNoticeEdit(){
+ var msg=document.getElementById('nMsg');msg.textContent='অপেক্ষা করুন...';
+ loadData().then(function(data){
+  var n=(data&&data.notice)?data.notice:{};
+  document.getElementById('nTitle').value=n.title||'নোটিশ';
+  document.getElementById('nText').value=n.text||'';
+  msg.textContent=n.text?'আগের নোটিশটা দেওয়া আছে, বদলাইয়া সেভ করুন':'নতুন নোটিশ লিখুন';
+ }).catch(function(){msg.textContent='তথ্য আনা যায়নি'})}
+function saveNotice(){
+ var title=document.getElementById('nTitle').value.trim()||'নোটিশ';
+ var text=document.getElementById('nText').value.trim();
+ var msg=document.getElementById('nMsg');
+ if(!text){msg.textContent='নোটিশের লেখাটা লিখুন';return}
+ msg.textContent='অপেক্ষা করুন...';
+ var d=new Date();
+ var date=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+ patchField('notice',{title:title,text:text,date:date}).then(function(r){
+  msg.textContent=r.ok?'নোটিশ সেভ হইছে ✅ এখন নোটিশ বোর্ডে সবাই দেখতে পারবো':'সেভ হয়নি, আবার চেষ্টা করুন';
+ }).catch(function(){msg.textContent='সেভ হয়নি, ইন্টারনেট দেখুন'})}
 function admissionInfo(){
  var rows=[["প্লে","৩০০/-","৫০০/-"],["নার্সারী","৪০০/-","৬০০/-"],
  ["প্রথম জামাত","৫০০/-","৭০০/-"],["দ্বিতীয় জামাত","৬০০/-","৮০০/-"],
@@ -619,7 +651,7 @@ const CLASSES=["প্লে","নার্সারি","কেজি","প্�
 const DEF={"চতুর্থ শ্রেণি":["কোরআন","বাংলা","গণিত","ইংরেজি","সমাজ ও বিজ্ঞান","ইংলিশ ওয়ার্ড বুক","ভুগোল","উর্দু কায়দা"],
 "পঞ্চম শ্রেণি":["কোরআন","বাংলা","গণিত","ইংরেজি","সমাজ ও বিজ্ঞান","ভূগোল","সাধারণ জ্ঞান","এসো আরবি শিখি (১) খন্ড"],
 "হিফ্জ বিভাগ":["কোরআন হিফজ","কোরআন মশক","দোয়া ও মাসায়িল","তাজবিদ ও ছিফাত"]};
-let S={students:[],fees:[],attendance:[],results:[],teachers:[],homework:[],subjects:{}};
+let S={students:[],fees:[],attendance:[],results:[],teachers:[],homework:[],subjects:{},notice:{}};
 let admissions=[],stream=null,seeded=false,tickCls="",editingId=null;
 const $=id=>document.getElementById(id);
 CLASSES.forEach(c=>{["aClass","cClass","sClass","fClass","feeClass","rClass","hClass","subClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
@@ -653,7 +685,8 @@ function subOpts(){let c=stu($("rStudent").value).cls||CLASSES[0];
  $("rSubject").innerHTML=(S.subjects[c]||[]).map(x=>`<option>${x}</option>`).join("");
  $("hSubject").innerHTML=(S.subjects[$("hClass").value]||[]).map(x=>`<option>${x}</option>`).join("")}
 window.show=id=>{closePanel();document.querySelectorAll("#app section").forEach(x=>x.classList.add("hidden"));
- $(id).classList.remove("hidden");render();$(id).scrollIntoView({behavior:"smooth"})};
+ $(id).classList.remove("hidden");render();$(id).scrollIntoView({behavior:"smooth"});
+ if(id=='noticeEdit')loadNoticeEdit()};
 window.menuGo=id=>{
  if(window._role=='admin')return show(id);
  if(window._role=='teacher')return teacherGo(id);
